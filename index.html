@@ -1,0 +1,2758 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Casino Pro" />
+  <meta name="theme-color" content="#0b0f19" />
+  <title id="pageTitle">مدیریت حرفه‌ای جلسات کازینو</title>
+
+  <!-- Google Fonts: Vazirmatn & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Chart.js for Interactive Charts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- SheetJS for Excel (.xlsx / .csv) Import & Export -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Vazirmatn', 'Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              950: '#070a12',
+              900: '#0b0f19',
+              850: '#101624',
+              800: '#131a2a',
+              700: '#1d273d',
+            },
+            gold: {
+              300: '#f5dc8b',
+              400: '#e8c458',
+              500: '#d4af37',
+              600: '#b38f24',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Vazirmatn', 'Inter', system-ui, sans-serif;
+      background-color: #0b0f19;
+      color: #f3f4f6;
+      overflow-x: hidden;
+      padding-bottom: calc(5.25rem + env(safe-area-inset-bottom));
+    }
+
+    .bg-luxury {
+      background-image:
+        radial-gradient(circle at 85% 4%, rgba(212, 175, 55, 0.14), transparent 36%),
+        radial-gradient(circle at 12% 18%, rgba(16, 185, 129, 0.07), transparent 38%),
+        linear-gradient(180deg, #0b0f19 0%, #070a12 100%);
+    }
+
+    .card-surface {
+      background: rgba(19, 26, 42, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(212, 175, 55, 0.16);
+    }
+
+    .gold-shadow {
+      box-shadow: 0 12px 32px -12px rgba(212, 175, 55, 0.25);
+    }
+
+    .bottom-nav-safe {
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    }
+
+    /* Excel-like table styling */
+    .excel-table-wrap {
+      scrollbar-width: thin;
+      scrollbar-color: #2c3854 #0b0f19;
+    }
+    .excel-table-wrap::-webkit-scrollbar {
+      height: 7px;
+      width: 7px;
+    }
+    .excel-table-wrap::-webkit-scrollbar-track {
+      background: #0b0f19;
+    }
+    .excel-table-wrap::-webkit-scrollbar-thumb {
+      background: #2c3854;
+      border-radius: 9999px;
+    }
+    .excel-table-wrap::-webkit-scrollbar-thumb:hover {
+      background: #d4af37;
+    }
+
+    .excel-grid th,
+    .excel-grid td {
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      white-space: nowrap;
+    }
+  </style>
+</head>
+
+<body class="bg-luxury min-h-screen text-gray-100 antialiased selection:bg-gold-500/30 selection:text-gold-300">
+
+  <!-- Toast Notification Container (No alert() used anywhere) -->
+  <div id="toastContainer" class="fixed top-4 left-4 right-4 sm:left-auto sm:right-6 sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ================= AUTHENTICATION SCREEN (LOGIN / REGISTER) ================= -->
+  <section id="authView" class="min-h-screen flex items-center justify-center p-4 sm:p-6">
+    <div class="w-full max-w-md card-surface gold-shadow rounded-3xl p-6 sm:p-8 space-y-5">
+
+      <!-- 7-Language Selector right on the Login/Register Screen -->
+      <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-navy-950/90 border border-gold-500/30">
+        <label for="authLangSelect" class="text-xs font-bold text-gold-300 shrink-0 flex items-center gap-1.5">
+          <span>🌐</span>
+          <span data-i18n="langLabel">زبان / Language</span>
+        </label>
+        <select id="authLangSelect" onchange="setLanguage(this.value)"
+          class="flex-1 min-w-0 px-3 py-1.5 rounded-xl bg-navy-800 border border-white/10 focus:border-gold-500 focus:outline-none text-xs sm:text-sm font-semibold text-white cursor-pointer">
+          <option value="fa">🇮🇷 فارسی (Persian)</option>
+          <option value="tr">🇹🇷 Türkçe (Turkish)</option>
+          <option value="en">🇬🇧 English</option>
+          <option value="ru">🇷🇺 Русский (Russian)</option>
+          <option value="fr">🇫🇷 Français (French)</option>
+          <option value="es">🇪🇸 Español (Spanish)</option>
+          <option value="de">🇩🇪 Deutsch (German)</option>
+        </select>
+      </div>
+
+      <!-- Brand Header -->
+      <div class="text-center space-y-2">
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-gold-400/25 to-gold-600/10 border border-gold-500/40 text-gold-400 text-2xl font-extrabold">
+          ♠
+        </div>
+        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white" data-i18n="appTitle">
+          مدیریت حرفه‌ای جلسات کازینو
+        </h1>
+        <p class="text-xs sm:text-sm text-gray-400 leading-relaxed" data-i18n="authSubtitle">
+          با نام کاربری و رمز عبور اختصاصی وارد شو. اطلاعات هر کاربر کاملاً مجزا روی گوشی خودش ذخیره می‌شود و با ارسال لینک به دیگران منتقل نمی‌شود.
+        </p>
+      </div>
+
+      <!-- Login / Register Switch Tabs -->
+      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-navy-950 border border-white/10">
+        <button type="button" id="tabLoginBtn" onclick="switchAuthTab('login')"
+          class="py-2.5 px-3 rounded-xl text-sm font-bold transition bg-gold-500 text-navy-950 shadow" data-i18n="tabLogin">
+          ورود به حساب
+        </button>
+        <button type="button" id="tabRegisterBtn" onclick="switchAuthTab('register')"
+          class="py-2.5 px-3 rounded-xl text-sm font-bold transition text-gray-400 hover:text-white" data-i18n="tabRegister">
+          ثبت‌نام جدید
+        </button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
+        <div>
+          <label for="loginUsername" class="block text-xs font-semibold text-gray-300 mb-1.5" data-i18n="usernameLabel">نام کاربری</label>
+          <input id="loginUsername" type="text" required autocomplete="username"
+            data-i18n-placeholder="usernamePlaceholder" placeholder="نام کاربری خود را وارد کنید"
+            class="w-full px-4 py-3 rounded-xl bg-navy-950 border border-white/10 focus:border-gold-500 focus:outline-none text-sm text-white placeholder-gray-500 transition" />
+        </div>
+
+        <div>
+          <label for="loginPassword" class="block text-xs font-semibold text-gray-300 mb-1.5" data-i18n="passwordLabel">رمز عبور</label>
+          <input id="loginPassword" type="password" required autocomplete="current-password"
+            data-i18n-placeholder="passwordPlaceholder" placeholder="رمز عبور خود را وارد کنید"
+            class="w-full px-4 py-3 rounded-xl bg-navy-950 border border-white/10 focus:border-gold-500 focus:outline-none text-sm text-white placeholder-gray-500 transition" />
+        </div>
+
+        <button type="submit"
+          class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-gold-500 to-gold-400 hover:from-gold-400 hover:to-gold-300 text-navy-950 font-extrabold text-sm shadow-lg shadow-gold-500/20 active:scale-[0.99] transition" data-i18n="loginSubmitBtn">
+          ورود به برنامه
+        </button>
+      </form>
+
+      <!-- Register Form -->
+      <form id="registerForm" onsubmit="handleRegister(event)" class="space-y-4 hidden">
+        <div>
+          <label for="regDisplayName" class="block text-xs font-semibold text-gray-300 mb-1.5" data-i18n="displayNameLabel">نام نمایشی (اختیاری)</label>
+          <input id="regDisplayName" type="text"
+            data-i18n-placeholder="displayNamePlaceholder" placeholder="مثلاً: محمد یا نسرین"
+            class="w-full px-4 py-3 rounded-xl bg-navy-950 border border-white/10 focus:border-gold-500 focus:outline-none text-sm text-white placeholder-gray-500 transition" />
+        </div>
+
+        <div>
+          <label for="regUsername" class="block text-xs font-semibold text-gray-300 mb-1.5" data-i18n="regUsernameLabel">نام کاربری دلخواه</label>
+          <input id="regUsername" type="text" required autocomplete="username"
+            data-i18n-placeholder="regUsernamePlaceholder" placeholder="حداقل ۳ کاراکتر"
+            class="w-full px-4 py-3 rounded-xl bg-navy-950 border border-white/10 focus:border-gold-500 focus:outline-none text-sm text-white placeholder-gray-500 transition" />
+        </div>
+
+        <div>
+          <label for="regPassword" class="block text-xs font-semibold text-gray-300 mb-1.5" data-i18n="regPasswordLabel">رمز عبور</label>
+          <input id="regPassword" type="password" required autocomplete="new-password"
+            data-i18n-placeholder="regPasswordPlaceholder" placeholder="حداقل ۴ کاراکتر"
+            class="w-full px-4 py-3 rounded-xl bg-navy-950 border border-white/10 focus:border-gold-500 focus:outline-none text-sm text-white placeholder-gray-500 transition" />
+        </div>
+
+        <button type="submit"
+          class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-gold-500 to-gold-400 hover:from-gold-400 hover:to-gold-300 text-navy-950 font-extrabold text-sm shadow-lg shadow-gold-500/20 active:scale-[0.99] transition" data-i18n="registerSubmitBtn">
+          ساخت حساب و ورود
+        </button>
+      </form>
+
+      <!-- Privacy & Persistence Reassurance -->
+      <div class="pt-3 border-t border-white/10 text-[11px] text-gray-400 space-y-1.5 leading-relaxed">
+        <p class="text-gold-300 font-semibold" data-i18n="privacyTitle">• امنیت و اشتراک‌گذاری بدون انتقال اطلاعات:</p>
+        <p data-i18n="privacyDesc">با فرستادن لینک برنامه به دوستان، فقط خود برنامه باز می‌شود و هیچ‌کدام از اطلاعات حساب شما به کسی منتقل نمی‌شود.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= MAIN APPLICATION SHELL ================= -->
+  <div id="appView" class="hidden max-w-6xl mx-auto px-3.5 sm:px-6 pt-3.5 space-y-4">
+
+    <!-- Top Compact Header -->
+    <header class="card-surface rounded-2xl px-4 py-3 flex items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-gold-400 to-gold-600 text-navy-950 flex items-center justify-center font-extrabold text-lg shrink-0">
+          ♠
+        </div>
+        <div class="min-w-0">
+          <h2 class="text-sm sm:text-base font-extrabold text-white truncate" data-i18n="headerTitle">مدیریت جلسات کازینو</h2>
+          <p class="text-[11px] text-gray-400 truncate">
+            <span data-i18n="activeUserPrefix">حساب:</span>
+            <span id="activeUserLabel" class="text-gold-300 font-bold">---</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Language Switcher in Top Header -->
+        <select id="appLangSelect" onchange="setLanguage(this.value)" aria-label="Language"
+          class="px-2.5 py-2 rounded-xl bg-navy-850 border border-white/10 focus:border-gold-500 focus:outline-none text-xs font-bold text-gold-300 cursor-pointer">
+          <option value="fa">🇮🇷 FA</option>
+          <option value="tr">🇹🇷 TR</option>
+          <option value="en">🇬🇧 EN</option>
+          <option value="ru">🇷🇺 RU</option>
+          <option value="fr">🇫🇷 FR</option>
+          <option value="es">🇪🇸 ES</option>
+          <option value="de">🇩🇪 DE</option>
+        </select>
+
+        <button type="button" onclick="handleLogout()"
+          class="px-3 py-2 rounded-xl bg-navy-850 hover:bg-red-500/15 text-gray-200 hover:text-red-300 border border-white/10 hover:border-red-500/30 font-bold text-xs transition" data-i18n="logoutBtn">
+          خروج
+        </button>
+      </div>
+    </header>
+
+    <!-- ================= TAB 1: DASHBOARD & CHARTS ================= -->
+    <main id="view-dashboard" class="space-y-4">
+      <!-- KPI Summary Cards (6 Cards) -->
+      <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
+        <!-- Net Profit / Loss -->
+        <div class="card-surface rounded-2xl p-3.5 space-y-1 col-span-2 sm:col-span-1">
+          <span class="text-[11px] text-gray-400 block" data-i18n="kpiNet">سود / زیان خالص</span>
+          <div id="kpiNetVal" dir="ltr" class="text-base sm:text-lg font-extrabold text-emerald-400 truncate">0</div>
+        </div>
+
+        <!-- Total Buy-In -->
+        <div class="card-surface rounded-2xl p-3.5 space-y-1">
+          <span class="text-[11px] text-gray-400 block" data-i18n="kpiBuyIn">مجموع ورودی (Buy-In)</span>
+          <div id="kpiBuyInVal" dir="ltr" class="text-sm sm:text-base font-extrabold text-white truncate">0</div>
+        </div>
+
+        <!-- Total Cash-Out -->
+        <div class="card-surface rounded-2xl p-3.5 space-y-1">
+          <span class="text-[11px] text-gray-400 block" data-i18n="kpiCashOut">مجموع خروجی (Cash-Out)</span>
+          <div id="kpiCashOutVal" dir="ltr" class="text-sm sm:text-base font-extrabold text-gold-300 truncate">0</div>
+        </div>
+
+        <!-- Win Rate % -->
+        <div class="card-surface rounded-2xl p-3.5 space-y-1">
+          <span class="text-[11px] text-gray-400 block" data-i18n="kpiWinRate">نرخ برد (Win Rate)</span>
+          <div id="kpiWinRateVal" class="text-sm sm:text-base font-extrabold text-gold-400">0%</div>
+        </div>
+
+        <!-- Total Sessions -->
+        <div class="card-surface rounded-2xl p-3.5 space-y-1">
+          <span class="text-[11px] text-gray-400 block" data-i18n="kpiSessions">تعداد جلسات</span>
+          <div id="kpiSessionsVal" class="text-sm sm:text-base font-extrabold text-white">0</div>
+        </div>
+
+        <!-- Best Session -->
+        <div class="card-surface rounded-2xl p-3.5 space-y-1">
+          <span class="text-[11px] text-gray-400 block" data-i18n="kpiBest">بهترین جلسه</span>
+          <div id="kpiBestVal" dir="ltr" class="text-sm sm:text-base font-extrabold text-emerald-400 truncate">0</div>
+        </div>
+      </section>
+
+      <!-- Charts Grid -->
+      <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- Cumulative Profit/Loss Line Chart -->
+        <div class="card-surface rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs sm:text-sm font-bold text-white" data-i18n="chartTrendTitle">نمودار روند تجمعی سود و زیان</h3>
+            <span class="text-[11px] text-gold-300/80">📈</span>
+          </div>
+          <div class="relative h-60 w-full">
+            <canvas id="trendChartCanvas"></canvas>
+          </div>
+        </div>
+
+        <!-- Profit/Loss by Casino Bar Chart -->
+        <div class="card-surface rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs sm:text-sm font-bold text-white" data-i18n="chartCasinoTitle">نمودار سود / زیان به تفکیک کازینو</h3>
+            <span class="text-[11px] text-gold-300/80">🏛️</span>
+          </div>
+          <div class="relative h-60 w-full">
+            <canvas id="casinoChartCanvas"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- Quick Action Prompt when empty -->
+      <div id="dashboardEmptyHint" class="hidden card-surface rounded-2xl p-6 text-center space-y-3">
+        <div class="text-3xl">🎰</div>
+        <h4 class="text-sm sm:text-base font-bold text-white" data-i18n="dashEmptyTitle">آرشیو شما هنوز خالی است</h4>
+        <p class="text-xs text-gray-400 max-w-md mx-auto leading-relaxed" data-i18n="dashEmptyDesc">
+          از منوی پایین وارد بخش «ثبت بازی» شوید تا اولین جلسه خود را با انتخاب شهر و کازینوی آماده ثبت کنید، یا در بخش «بکاپ و مدیریت» فایل اکسل قبلی را بارگذاری کنید.
+        </p>
+        <button type="button" onclick="switchMainTab('add')"
+          class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-gold-500 to-gold-400 text-navy-950 font-extrabold text-xs sm:text-sm shadow-md shadow-gold-500/20" data-i18n="dashEmptyBtn">
+          + ثبت اولین جلسه
+        </button>
+      </div>
+    </main>
+
+    <!-- ================= TAB 2: ADD / EDIT SESSION ================= -->
+    <section id="view-add" class="hidden max-w-2xl mx-auto">
+      <div class="card-surface gold-shadow rounded-3xl p-5 sm:p-6 space-y-4">
+        <div class="flex items-center justify-between border-b border-white/10 pb-3">
+          <h3 id="sessionFormTitle" class="text-base sm:text-lg font-extrabold text-white" data-i18n="formTitleAdd">ثبت جلسه جدید</h3>
+          <button type="button" id="cancelEditBtn" onclick="resetSessionForm()"
+            class="hidden px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-semibold text-gray-300" data-i18n="cancelEditBtn">
+            لغو ویرایش
+          </button>
+        </div>
+
+        <form id="sessionForm" onsubmit="handleSaveSession(event)" class="space-y-4">
+          <input type="hidden" id="editingSessionId" />
+
+          <!-- Date & Currency -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label for="sessionDate" class="block text-xs font-semibold text-gray-300 mb-1.5" data-i18n="fieldDate">تاریخ جلسه</label>
+              <input id="sessionDate" type="date" required
+                class="w-full px-3.5 py-2.5 rounded-xl bg-navy-950 border border-white/10 focus:border-gold-500 focus:outline-none text-sm text-white" />
+            </div>
+
+            <div>
+              <label for="sessionCurrency" class="block text-xs font-semibold text-gray-300 mb-1.5" data-i18n="fieldCurrency">واحد پول</label>
+              <select id="sessionCurrency" onchange="updateLiveNetBadge()"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-navy-950 border border-white/10 focus:border-gold-500 focus:outline-none text-sm text-white">
+                <option value="TRY">₺ TRY (لیر ترکیه)</option>
+                <option value="USD">$ USD (دلار)</option>
+                <option value="EUR">€ EUR (یورو)</option>
+                <option value="GBP">£ GBP (پوند)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Smart City Dropdown + Quick Add City -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <label for="sessionCity" class="block text-xs font-semibold text-gray-300" data-i18n="fieldCity">شهر</label>
+              <button type="button" onclick="toggleQuickAdd('city')"
+                class="text-xs font-bold text-gold-300 hover:text-gold-400 transition" data-i18n="quickAddCityBtn">
+                + افزودن شهر جدید
+              </button>
+            </div>
+            <select id="sessionCity" required onchange="onCitySelectionChange()"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-navy-950 border border-white/10 focus:border-gold-500 focus:outline-none text-sm text-white">
+            </select>
+
+            <!-- Inline Quick-Add City Box -->
+            <div id="quickAddCityBox" class="hidden flex items-center gap-2 p-2 rounded-xl bg-navy-950 border border-gold-500/35">
+              <input id="quickCityInput" type="text" data-i18n-placeholder="quickCityPlaceholder" placeholder="نام شهر جدید (مثلاً: Antalya)"
+                class="flex-1 min-w-0 px-3 py-2 rounded-lg bg-navy-800 border border-white/10 focus:border-gold-500 focus:outline-none text-xs sm:text-sm text-white" />
+              <button type="button" onclick="saveQuickCity()"
+                class="px-3.5 py-2 rounded-lg bg-gold-500 text-navy-950 font-extrabold text-xs shrink-0" data-i18n="addBtn">
+                افزودن
+              </button>
+            </div>
+          </div>
+
+          <!-- Smart Casino Dropdown + Quick Add Casino -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <label for="sessionCasino" class="block text-xs font-semibold text-gray-300" data-i18n="fieldCasino">نام کازینو</label>
+              <button type="button" onclick="toggleQuickAdd('casino')"
+                class="text-xs font-bold text-gold-300 hover:text-gold-400 transition" data-i18n="quickAddCasinoBtn">
+                + افزودن کازینو جدید
+              </button>
+            </div>
+            <select id="sessionCasino" required
+              class="w-full px-3.5 py-2.5 rounded-xl bg-navy-950 border border-white/10 focus:border-gold-500 focus:outline-none text-sm text-white">
+            </select>
+
+            <!-- Inline Quick-Add Casino Box -->
+            <div id="quickAddCasinoBox" class="hidden flex flex-col sm:flex-row items-stretch sm:items-center gap-2 p-2.5 rounded-xl bg-navy-950 border border-gold-500/35">
+              <input id="quickCasinoInput" type="text" data-i18n-placeholder="quickCasinoPlaceholder" placeholder="نام کازینو جدید (مثلاً: Kaya Palazzo)"
+                class="flex-1 min-w-0 px-3 py-2 rounded-lg bg-navy-800 border border-white/10 focus:border-gold-500 focus:outline-none text-xs sm:text-sm text-white" />
+              <button type="button" onclick="saveQuickCasino()"
+                class="px-3.5 py-2 rounded-lg bg-gold-500 text-navy-950 font-extrabold text-xs shrink-0" data-i18n="addBtn">
+                افزودن
+              </button>
+            </div>
+          </div>
+
+          <!-- Game Type -->
+          <div>
+            <label for="sessionGame" class="block text-xs font-semibold text-gray-300 mb-1.5" data-i18n="fieldGame">نوع بازی</label>
+            <select id="sessionGame"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-navy-950 border border-white/10 focus:border-gold-500 focus:outline-none text-sm text-white">
+              <option value="Texas Hold'em">Texas Hold'em</option>
+              <option value="Cash Game">Cash Game</option>
+              <option value="Tournament">Tournament</option>
+              <option value="Roulette">Roulette</option>
+              <option value="Blackjack">Blackjack</option>
+              <option value="Baccarat">Baccarat</option>
+              <option value="Slots">Slots</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
+          <!-- Buy-In & Cash-Out -->
+          <div class="grid grid-cols-2 gap-3.5">
+            <div>
+              <label for="sessionBuyIn" class="block text-xs font-semibold text-gray-300 mb-1.5" data-i18n="fieldBuyIn">مبلغ ورودی (Buy-In)</label>
+              <input id="sessionBuyIn" type="number" step="any" min="0" required oninput="updateLiveNetBadge()" placeholder="0"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-navy-950 border border-white/10 focus:border-gold-500 focus:outline-none text-sm text-white" />
+            </div>
+
+            <div>
+              <label for="sessionCashOut" class="block text-xs font-semibold text-gray-300 mb-1.5" data-i18n="fieldCashOut">مبلغ خروجی (Cash-Out)</label>
+              <input id="sessionCashOut" type="number" step="any" min="0" required oninput="updateLiveNetBadge()" placeholder="0"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-navy-950 border border-white/10 focus:border-gold-500 focus:outline-none text-sm text-white" />
+            </div>
+          </div>
+
+          <!-- Live Auto-Calculated Net Profit/Loss Badge -->
+          <div class="p-3.5 rounded-2xl bg-navy-950 border border-white/10 flex items-center justify-between">
+            <span class="text-xs sm:text-sm font-bold text-gray-300" data-i18n="liveNetLabel">نتیجه خالص محاسبه‌شده:</span>
+            <span id="liveNetBadge" dir="ltr" class="px-3 py-1 rounded-xl text-sm sm:text-base font-extrabold bg-gray-500/15 text-gray-200 border border-gray-500/30">
+              0 TRY
+            </span>
+          </div>
+
+          <!-- Notes -->
+          <div>
+            <label for="sessionNotes" class="block text-xs font-semibold text-gray-300 mb-1.5" data-i18n="fieldNotes">یادداشت و توضیحات (اختیاری)</label>
+            <textarea id="sessionNotes" rows="2" data-i18n-placeholder="fieldNotesPlaceholder" placeholder="توضیحات میز، هم‌بازی‌ها یا نکات مهم..."
+              class="w-full px-3.5 py-2.5 rounded-xl bg-navy-950 border border-white/10 focus:border-gold-500 focus:outline-none text-sm text-white placeholder-gray-500"></textarea>
+          </div>
+
+          <button type="submit"
+            class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-gold-500 to-gold-400 hover:from-gold-400 hover:to-gold-300 text-navy-950 font-extrabold text-sm shadow-lg shadow-gold-500/20 active:scale-[0.99] transition" data-i18n="saveSessionBtn">
+            ذخیره جلسه در آرشیو
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ================= TAB 3: EXCEL-STYLE REPORT TABLE ================= -->
+    <section id="view-report" class="hidden space-y-3.5">
+      <!-- Filter & Search Toolbar -->
+      <div class="card-surface rounded-2xl p-3.5 sm:p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm sm:text-base font-extrabold text-white flex items-center gap-2">
+            <span>📊</span>
+            <span data-i18n="reportHeading">گزارش جدولی و فهرست‌وار (نمای اکسل)</span>
+          </h3>
+          <span id="reportRowCountBadge" class="px-2.5 py-1 rounded-full bg-gold-500/15 text-gold-300 border border-gold-500/30 text-xs font-bold">
+            0
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+          <input id="reportSearchInput" type="text" oninput="renderReportTable()"
+            data-i18n-placeholder="searchPlaceholder" placeholder="جستجو در کازینو، شهر، بازی یا یادداشت..."
+            class="w-full px-3 py-2 rounded-xl bg-navy-950 border border-white/10 focus:border-gold-500 focus:outline-none text-xs sm:text-sm text-white placeholder-gray-500" />
+
+          <select id="reportCityFilter" onchange="renderReportTable()"
+            class="w-full px-3 py-2 rounded-xl bg-navy-950 border border-white/10 focus:border-gold-500 focus:outline-none text-xs sm:text-sm text-white">
+            <option value="ALL" data-i18n="filterAllCities">همه شهرها</option>
+          </select>
+
+          <select id="reportCasinoFilter" onchange="renderReportTable()"
+            class="w-full px-3 py-2 rounded-xl bg-navy-950 border border-white/10 focus:border-gold-500 focus:outline-none text-xs sm:text-sm text-white">
+            <option value="ALL" data-i18n="filterAllCasinos">همه کازینوها</option>
+          </select>
+
+          <select id="reportResultFilter" onchange="renderReportTable()"
+            class="w-full px-3 py-2 rounded-xl bg-navy-950 border border-white/10 focus:border-gold-500 focus:outline-none text-xs sm:text-sm text-white">
+            <option value="ALL" data-i18n="filterAllResults">همه نتایج (برد / باخت / برابر)</option>
+            <option value="WIN" data-i18n="filterWins">فقط برد (+)</option>
+            <option value="LOSS" data-i18n="filterLosses">فقط باخت (-)</option>
+            <option value="EVEN" data-i18n="filterEven">برابر (0)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Spreadsheet-Style Table Container -->
+      <div class="card-surface rounded-2xl overflow-hidden">
+        <div class="excel-table-wrap overflow-x-auto max-h-[65vh]">
+          <table class="excel-grid w-full text-xs sm:text-[13px] border-collapse">
+            <thead class="bg-navy-950 text-gold-300 sticky top-0 z-10 font-extrabold">
+              <tr>
+                <th class="px-3 py-3 text-center">#</th>
+                <th class="px-3 py-3 text-start" data-i18n="colDate">تاریخ</th>
+                <th class="px-3 py-3 text-start" data-i18n="colCity">شهر</th>
+                <th class="px-3 py-3 text-start" data-i18n="colCasino">کازینو</th>
+                <th class="px-3 py-3 text-start" data-i18n="colGame">بازی</th>
+                <th class="px-3 py-3 text-center" data-i18n="colCurrency">ارز</th>
+                <th class="px-3 py-3 text-end" data-i18n="colBuyIn">ورودی</th>
+                <th class="px-3 py-3 text-end" data-i18n="colCashOut">خروجی</th>
+                <th class="px-3 py-3 text-end" data-i18n="colNet">سود / زیان</th>
+                <th class="px-3 py-3 text-start" data-i18n="colNotes">یادداشت</th>
+                <th class="px-3 py-3 text-center" data-i18n="colActions">عملیات</th>
+              </tr>
+            </thead>
+            <tbody id="reportTableBody" class="divide-y divide-white/5">
+              <!-- Populated dynamically -->
+            </tbody>
+            <tfoot id="reportTableFoot" class="bg-navy-950/95 font-extrabold text-white sticky bottom-0 z-10">
+              <tr>
+                <td colspan="6" class="px-3 py-3 text-start text-gold-300" data-i18n="totalRowLabel">جمع کل ردیف‌های فیلترشده:</td>
+                <td id="footTotalBuyIn" dir="ltr" class="px-3 py-3 text-end text-white">0</td>
+                <td id="footTotalCashOut" dir="ltr" class="px-3 py-3 text-end text-gold-300">0</td>
+                <td id="footTotalNet" dir="ltr" class="px-3 py-3 text-end text-emerald-400">0</td>
+                <td colspan="2" class="px-3 py-3"></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 4: BACKUP, EXPORT/IMPORT & LOCATIONS MANAGER ================= -->
+    <section id="view-backup" class="hidden space-y-4">
+      <!-- Data Persistence Reassurance Card -->
+      <div class="card-surface rounded-2xl p-4 sm:p-5 border-emerald-500/30 bg-emerald-950/15 space-y-2">
+        <div class="flex items-center gap-2 text-emerald-300 font-extrabold text-sm">
+          <span>🛡️</span>
+          <span data-i18n="safeStorageTitle">اطلاعات شما به‌طور دائمی روی حافظه گوشی ذخیره است</span>
+        </div>
+        <p class="text-xs sm:text-[13px] text-gray-300 leading-relaxed" data-i18n="safeStorageDesc">
+          نیازی به بکاپ گرفتن روزانه نیست؛ تمام جلسات، شهرها و کازینوهای شما در حافظه دائمی دستگاه نگهداری می‌شوند و حتی با بستن برنامه یا خروج از حساب پاک نمی‌شوند. تنها زمانی که قصد تعویض گوشی یا پاک کردن کامل اطلاعات مرورگر (Clear Website Data) را دارید، یک خروجی اکسل بگیرید تا در گوشی جدید با یک کلیک بازیابی کنید.
+        </p>
+      </div>
+
+      <!-- Export & Import Excel Section -->
+      <div class="card-surface rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="space-y-1">
+          <h3 class="text-sm sm:text-base font-extrabold text-white" data-i18n="backupBoxTitle">پشتیبان‌گیری و انتقال اطلاعات (Excel / CSV)</h3>
+          <p class="text-xs text-gray-400" data-i18n="backupBoxDesc">
+            خروجی کامل بگیرید یا فایل اکسل قبلی را برای انتقال به گوشی جدید وارد کنید.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button type="button" onclick="exportToExcel()"
+            class="px-4 py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 font-bold text-xs sm:text-sm transition" data-i18n="exportExcelBtn">
+            ⬇ دانلود فایل اکسل (.xlsx)
+          </button>
+
+          <button type="button" onclick="exportToCsv()"
+            class="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-gray-200 border border-white/15 font-bold text-xs sm:text-sm transition" data-i18n="exportCsvBtn">
+            ⬇ دانلود CSV
+          </button>
+        </div>
+
+        <!-- Import Mode + File Upload -->
+        <div class="pt-3 border-t border-white/10 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center gap-2.5">
+            <label for="importModeSelect" class="text-xs font-semibold text-gray-300" data-i18n="importModeLabel">نحوه بارگذاری فایل اکسل:</label>
+            <select id="importModeSelect"
+              class="px-3 py-2 rounded-xl bg-navy-950 border border-white/10 focus:border-gold-500 focus:outline-none text-xs sm:text-sm text-white">
+              <option value="merge" data-i18n="importModeMerge">افزودن به جلسات فعلی (Merge)</option>
+              <option value="replace" data-i18n="importModeReplace">جایگزینی کامل با جلسات فعلی (Replace)</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="excelImportInput"
+              class="inline-flex items-center gap-2 cursor-pointer px-4 py-2.5 rounded-xl bg-gold-500/20 hover:bg-gold-500/30 text-gold-300 border border-gold-500/40 font-bold text-xs sm:text-sm transition" data-i18n="importExcelBtn">
+              ⬆ انتخاب و بارگذاری فایل اکسل / CSV
+            </label>
+            <input id="excelImportInput" type="file" accept=".xlsx,.xls,.csv" onchange="handleExcelImport(event)" class="hidden" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Custom Cities & Casinos Manager -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Manage Cities -->
+        <div class="card-surface rounded-2xl p-4 sm:p-5 space-y-3">
+          <h4 class="text-sm font-extrabold text-white" data-i18n="manageCitiesTitle">مدیریت شهرها (پیش‌فرض + سفارشی)</h4>
+          <div class="flex items-center gap-2">
+            <input id="manageCityInput" type="text" data-i18n-placeholder="quickCityPlaceholder" placeholder="نام شهر جدید..."
+              class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-navy-950 border border-white/10 focus:border-gold-500 focus:outline-none text-xs sm:text-sm text-white" />
+            <button type="button" onclick="addCityFromManager()"
+              class="px-3.5 py-2 rounded-xl bg-gold-500 text-navy-950 font-extrabold text-xs shrink-0" data-i18n="addBtn">
+              افزودن
+            </button>
+          </div>
+          <div id="citiesTagList" class="flex flex-wrap gap-1.5 max-h-44 overflow-y-auto pt-1"></div>
+        </div>
+
+        <!-- Manage Casinos -->
+        <div class="card-surface rounded-2xl p-4 sm:p-5 space-y-3">
+          <h4 class="text-sm font-extrabold text-white" data-i18n="manageCasinosTitle">مدیریت کازینوها (پیش‌فرض + سفارشی)</h4>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <select id="manageCasinoCitySelect"
+              class="px-3 py-2 rounded-xl bg-navy-950 border border-white/10 focus:border-gold-500 focus:outline-none text-xs text-white">
+            </select>
+            <div class="flex items-center gap-2 flex-1">
+              <input id="manageCasinoInput" type="text" data-i18n-placeholder="quickCasinoPlaceholder" placeholder="نام کازینو جدید..."
+                class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-navy-950 border border-white/10 focus:border-gold-500 focus:outline-none text-xs sm:text-sm text-white" />
+              <button type="button" onclick="addCasinoFromManager()"
+                class="px-3.5 py-2 rounded-xl bg-gold-500 text-navy-950 font-extrabold text-xs shrink-0" data-i18n="addBtn">
+                افزودن
+              </button>
+            </div>
+          </div>
+          <div id="casinosTagList" class="flex flex-wrap gap-1.5 max-h-44 overflow-y-auto pt-1"></div>
+        </div>
+      </div>
+
+      <!-- Account Logout Card -->
+      <div class="card-surface rounded-2xl p-4 flex items-center justify-between gap-3">
+        <div>
+          <h4 class="text-sm font-bold text-white" data-i18n="accountBoxTitle">خروج امن از حساب کاربری</h4>
+          <p class="text-xs text-gray-400" data-i18n="accountBoxDesc">با خروج از حساب، اطلاعات شما محفوظ می‌ماند و با ورود مجدد در دسترس خواهد بود.</p>
+        </div>
+        <button type="button" onclick="handleLogout()"
+          class="px-4 py-2.5 rounded-xl bg-red-500/20 hover:bg-red-500/30 text-red-300 border border-red-500/40 font-bold text-xs sm:text-sm shrink-0 transition" data-i18n="logoutBtnFull">
+          خروج از حساب
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <!-- ================= FIXED BOTTOM NAVIGATION BAR (4 TABS) ================= -->
+  <nav id="bottomNav" class="hidden fixed bottom-0 inset-x-0 z-40 bg-navy-950/95 backdrop-blur-md border-t border-gold-500/20 bottom-nav-safe">
+    <div class="max-w-2xl mx-auto grid grid-cols-4 gap-1 px-2 pt-1.5">
+      <button type="button" id="navBtn-dashboard" onclick="switchMainTab('dashboard')"
+        class="flex flex-col items-center justify-center py-1.5 rounded-xl text-gold-400 bg-gold-500/10 font-bold transition">
+        <span class="text-base leading-none">📈</span>
+        <span class="text-[11px] mt-1 truncate max-w-full" data-i18n="navDashboard">داشبورد</span>
+      </button>
+
+      <button type="button" id="navBtn-add" onclick="switchMainTab('add')"
+        class="flex flex-col items-center justify-center py-1.5 rounded-xl text-gray-400 hover:text-white font-semibold transition">
+        <span class="text-base leading-none">➕</span>
+        <span class="text-[11px] mt-1 truncate max-w-full" data-i18n="navAdd">ثبت بازی</span>
+      </button>
+
+      <button type="button" id="navBtn-report" onclick="switchMainTab('report')"
+        class="flex flex-col items-center justify-center py-1.5 rounded-xl text-gray-400 hover:text-white font-semibold transition">
+        <span class="text-base leading-none">📋</span>
+        <span class="text-[11px] mt-1 truncate max-w-full" data-i18n="navReport">گزارش اکسل‌وار</span>
+      </button>
+
+      <button type="button" id="navBtn-backup" onclick="switchMainTab('backup')"
+        class="flex flex-col items-center justify-center py-1.5 rounded-xl text-gray-400 hover:text-white font-semibold transition">
+        <span class="text-base leading-none">⚙️</span>
+        <span class="text-[11px] mt-1 truncate max-w-full" data-i18n="navBackup">بکاپ و مدیریت</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ================= DELETE CONFIRMATION MODAL (No confirm() used) ================= -->
+  <div id="deleteModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="w-full max-w-sm card-surface rounded-3xl p-5 sm:p-6 space-y-4 text-center">
+      <div class="w-12 h-12 rounded-2xl bg-red-500/15 border border-red-500/30 text-red-400 flex items-center justify-center mx-auto text-xl">
+        🗑
+      </div>
+      <div class="space-y-1">
+        <h3 class="text-base font-extrabold text-white" data-i18n="deleteTitle">حذف این جلسه؟</h3>
+        <p class="text-xs text-gray-400 leading-relaxed" data-i18n="deleteDesc">
+          این ردیف از جدول گزارش و داشبورد حذف می‌شود.
+        </p>
+      </div>
+      <div class="flex items-center justify-center gap-2.5 pt-1">
+        <button type="button" onclick="closeDeleteModal()"
+          class="flex-1 py-2.5 px-4 rounded-xl bg-white/5 hover:bg-white/10 text-gray-300 font-semibold text-xs sm:text-sm" data-i18n="cancelBtn">
+          انصراف
+        </button>
+        <button type="button" id="confirmDeleteBtn"
+          class="flex-1 py-2.5 px-4 rounded-xl bg-red-500 hover:bg-red-400 text-white font-bold text-xs sm:text-sm" data-i18n="confirmDeleteBtn">
+          بله، حذف شود
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Storage Keys & Built-in Presets
+     * Every user's sessions, custom cities, and custom casinos are isolated under their username.
+     */
+    const STORAGE_KEYS = {
+      USERS: 'casino_pro_users_v2',
+      ACTIVE_USER: 'casino_pro_active_user_v2',
+      LANG: 'casino_pro_lang_v2',
+      USER_DATA_PREFIX: 'casino_pro_data_'
+    };
+
+    const BUILTIN_CITIES = [
+      'Kyrenia (Girne)',
+      'İskele (Long Beach)',
+      'Nicosia (Lefkoşa)',
+      'Famagusta (Mağusa)',
+      'Bafra',
+      'Batumi',
+      'Las Vegas',
+      'Monte Carlo'
+    ];
+
+    const BUILTIN_CASINOS = [
+      { name: 'Merit Royal', city: 'Kyrenia (Girne)' },
+      { name: 'Merit Royal Diamond', city: 'Kyrenia (Girne)' },
+      { name: 'Merit Crystal Cove', city: 'Kyrenia (Girne)' },
+      { name: 'Merit Park', city: 'Kyrenia (Girne)' },
+      { name: 'Chamada Prestige', city: 'Kyrenia (Girne)' },
+      { name: 'Lords Palace', city: 'Kyrenia (Girne)' },
+      { name: 'Cratos Premium', city: 'Kyrenia (Girne)' },
+      { name: 'Elexus', city: 'Kyrenia (Girne)' },
+      { name: 'Les Ambassadeurs', city: 'Kyrenia (Girne)' },
+      { name: 'Concorde Luxury', city: 'Bafra' },
+      { name: 'Kaya Artemis', city: 'Bafra' },
+      { name: "Noah's Ark", city: 'Bafra' },
+      { name: 'Limak Cyprus', city: 'Bafra' },
+      { name: 'Merit Lefkoşa', city: 'Nicosia (Lefkoşa)' },
+      { name: 'Grand Pasha', city: 'Kyrenia (Girne)' },
+      { name: 'Salamis Bay Conti', city: 'Famagusta (Mağusa)' }
+    ];
+
+    const SUPPORTED_LANGS = ['fa', 'tr', 'en', 'ru', 'fr', 'es', 'de'];
+
+    /**
+     * Full 7-Language Dictionary
+     */
+    const TRANSLATIONS = {
+      fa: {
+        dir: 'rtl',
+        pageTitle: 'مدیریت حرفه‌ای جلسات کازینو',
+        langLabel: 'زبان / Language',
+        appTitle: 'مدیریت حرفه‌ای جلسات کازینو',
+        authSubtitle: 'با نام کاربری و رمز عبور اختصاصی وارد شو. اطلاعات هر کاربر کاملاً مجزا روی گوشی خودش ذخیره می‌شود و با ارسال لینک به دیگران منتقل نمی‌شود.',
+        tabLogin: 'ورود به حساب',
+        tabRegister: 'ثبت‌نام جدید',
+        usernameLabel: 'نام کاربری',
+        usernamePlaceholder: 'نام کاربری خود را وارد کنید',
+        passwordLabel: 'رمز عبور',
+        passwordPlaceholder: 'رمز عبور خود را وارد کنید',
+        loginSubmitBtn: 'ورود به برنامه',
+        displayNameLabel: 'نام نمایشی (اختیاری)',
+        displayNamePlaceholder: 'مثلاً: محمد یا نسرین',
+        regUsernameLabel: 'نام کاربری دلخواه',
+        regUsernamePlaceholder: 'حداقل ۳ کاراکتر',
+        regPasswordLabel: 'رمز عبور',
+        regPasswordPlaceholder: 'حداقل ۴ کاراکتر',
+        registerSubmitBtn: 'ساخت حساب و ورود',
+        privacyTitle: '• امنیت و اشتراک‌گذاری بدون انتقال اطلاعات:',
+        privacyDesc: 'با فرستادن لینک برنامه به دوستان، فقط خود برنامه باز می‌شود و هیچ‌کدام از اطلاعات حساب شما به کسی منتقل نمی‌شود.',
+        headerTitle: 'مدیریت جلسات کازینو',
+        activeUserPrefix: 'حساب:',
+        logoutBtn: 'خروج',
+        logoutBtnFull: 'خروج از حساب',
+        navDashboard: 'داشبورد',
+        navAdd: 'ثبت بازی',
+        navReport: 'گزارش اکسل‌وار',
+        navBackup: 'بکاپ و مدیریت',
+        kpiNet: 'سود / زیان خالص',
+        kpiBuyIn: 'مجموع ورودی (Buy-In)',
+        kpiCashOut: 'مجموع خروجی (Cash-Out)',
+        kpiWinRate: 'نرخ برد (Win Rate)',
+        kpiSessions: 'تعداد جلسات',
+        kpiBest: 'بهترین جلسه',
+        chartTrendTitle: 'نمودار روند تجمعی سود و زیان',
+        chartCasinoTitle: 'نمودار سود / زیان به تفکیک کازینو',
+        chartCumulativeDataset: 'سود/زیان تجمعی',
+        chartCasinoDataset: 'سود/زیان کازینو',
+        dashEmptyTitle: 'آرشیو شما هنوز خالی است',
+        dashEmptyDesc: 'از منوی پایین وارد بخش «ثبت بازی» شوید تا اولین جلسه خود را با انتخاب شهر و کازینوی آماده ثبت کنید، یا در بخش «بکاپ و مدیریت» فایل اکسل قبلی را بارگذاری کنید.',
+        dashEmptyBtn: '+ ثبت اولین جلسه',
+        formTitleAdd: 'ثبت جلسه جدید',
+        formTitleEdit: 'ویرایش جلسه',
+        cancelEditBtn: 'لغو ویرایش',
+        fieldDate: 'تاریخ جلسه',
+        fieldCurrency: 'واحد پول',
+        fieldCity: 'شهر',
+        quickAddCityBtn: '+ افزودن شهر جدید',
+        quickCityPlaceholder: 'نام شهر جدید (مثلاً: Antalya)',
+        fieldCasino: 'نام کازینو',
+        quickAddCasinoBtn: '+ افزودن کازینو جدید',
+        quickCasinoPlaceholder: 'نام کازینو جدید (مثلاً: Kaya Palazzo)',
+        addBtn: 'افزودن',
+        fieldGame: 'نوع بازی',
+        fieldBuyIn: 'مبلغ ورودی (Buy-In)',
+        fieldCashOut: 'مبلغ خروجی (Cash-Out)',
+        liveNetLabel: 'نتیجه خالص محاسبه‌شده:',
+        fieldNotes: 'یادداشت و توضیحات (اختیاری)',
+        fieldNotesPlaceholder: 'توضیحات میز، هم‌بازی‌ها یا نکات مهم...',
+        saveSessionBtn: 'ذخیره جلسه در آرشیو',
+        reportHeading: 'گزارش جدولی و فهرست‌وار (نمای اکسل)',
+        searchPlaceholder: 'جستجو در کازینو، شهر، بازی یا یادداشت...',
+        filterAllCities: 'همه شهرها',
+        filterAllCasinos: 'همه کازینوها',
+        filterAllResults: 'همه نتایج (برد / باخت / برابر)',
+        filterWins: 'فقط برد (+)',
+        filterLosses: 'فقط باخت (-)',
+        filterEven: 'برابر (0)',
+        colDate: 'تاریخ',
+        colCity: 'شهر',
+        colCasino: 'کازینو',
+        colGame: 'بازی',
+        colCurrency: 'ارز',
+        colBuyIn: 'ورودی',
+        colCashOut: 'خروجی',
+        colNet: 'سود / زیان',
+        colNotes: 'یادداشت',
+        colActions: 'عملیات',
+        totalRowLabel: 'جمع کل ردیف‌های فیلترشده:',
+        tableEmptyRow: 'هیچ جلسه‌ای مطابق فیلتر فعلی پیدا نشد.',
+        safeStorageTitle: 'اطلاعات شما به‌طور دائمی روی حافظه گوشی ذخیره است',
+        safeStorageDesc: 'نیازی به بکاپ گرفتن روزانه نیست؛ تمام جلسات، شهرها و کازینوهای شما در حافظه دائمی دستگاه نگهداری می‌شوند و حتی با بستن برنامه یا خروج از حساب پاک نمی‌شوند. تنها زمانی که قصد تعویض گوشی یا پاک کردن کامل اطلاعات مرورگر (Clear Website Data) را دارید، یک خروجی اکسل بگیرید تا در گوشی جدید با یک کلیک بازیابی کنید.',
+        backupBoxTitle: 'پشتیبان‌گیری و انتقال اطلاعات (Excel / CSV)',
+        backupBoxDesc: 'خروجی کامل بگیرید یا فایل اکسل قبلی را برای انتقال به گوشی جدید وارد کنید.',
+        exportExcelBtn: '⬇ دانلود فایل اکسل (.xlsx)',
+        exportCsvBtn: '⬇ دانلود CSV',
+        importModeLabel: 'نحوه بارگذاری فایل اکسل:',
+        importModeMerge: 'افزودن به جلسات فعلی (Merge)',
+        importModeReplace: 'جایگزینی کامل با جلسات فعلی (Replace)',
+        importExcelBtn: '⬆ انتخاب و بارگذاری فایل اکسل / CSV',
+        manageCitiesTitle: 'مدیریت شهرها (پیش‌فرض + سفارشی)',
+        manageCasinosTitle: 'مدیریت کازینوها (پیش‌فرض + سفارشی)',
+        accountBoxTitle: 'خروج امن از حساب کاربری',
+        accountBoxDesc: 'با خروج از حساب، اطلاعات شما محفوظ می‌ماند و با ورود مجدد در دسترس خواهد بود.',
+        deleteTitle: 'حذف این جلسه؟',
+        deleteDesc: 'این ردیف از جدول گزارش و داشبورد حذف می‌شود.',
+        cancelBtn: 'انصراف',
+        confirmDeleteBtn: 'بله، حذف شود',
+        toastUsernameShort: 'نام کاربری باید حداقل ۳ کاراکتر باشد.',
+        toastPasswordShort: 'رمز عبور باید حداقل ۴ کاراکتر باشد.',
+        toastUserExists: 'این نام کاربری قبلاً ثبت شده است.',
+        toastRegSuccess: 'حساب کاربری با موفقیت ساخته شد.',
+        toastFillCredentials: 'لطفاً نام کاربری و رمز عبور را وارد کنید.',
+        toastUserNotFound: 'کاربری با این نام کاربری پیدا نشد.',
+        toastWrongPassword: 'رمز عبور اشتباه است.',
+        toastWelcome: 'خوش آمدی',
+        toastLoggedOut: 'از حساب خارج شدی. تمام اطلاعاتت محفوظ است.',
+        toastSessionAdded: 'جلسه جدید با موفقیت ثبت شد.',
+        toastSessionUpdated: 'جلسه با موفقیت ویرایش شد.',
+        toastSessionDeleted: 'جلسه حذف شد.',
+        toastCityAdded: 'شهر جدید به لیست پیش‌فرض‌ها اضافه شد.',
+        toastCasinoAdded: 'کازینو جدید به لیست پیش‌فرض‌ها اضافه شد.',
+        toastItemRemoved: 'مورد سفارشی حذف شد.',
+        toastNothingToExport: 'هنوز جلسه‌ای برای خروجی گرفتن وجود ندارد.',
+        toastExportSuccess: 'فایل اکسل با موفقیت دانلود شد.',
+        toastImportEmpty: 'فایل انتخاب‌شده خالی است.',
+        toastImportNoValidRows: 'هیچ ردیف معتبری در فایل پیدا نشد.',
+        toastImportSuccess: 'جلسه با موفقیت وارد شد.',
+        toastImportError: 'خطا در خواندن فایل اکسل یا CSV.'
+      },
+      tr: {
+        dir: 'ltr',
+        pageTitle: 'Profesyonel Kumarhane Seans Yönetimi',
+        langLabel: 'Dil / Language',
+        appTitle: 'Profesyonel Kumarhane Seans Yönetimi',
+        authSubtitle: 'Kendi kullanıcı adın ve şifrenle giriş yap. Her kullanıcının verisi kendi cihazında ayrı saklanır ve bağlantı paylaşıldığında başkalarına gitmez.',
+        tabLogin: 'Giriş Yap',
+        tabRegister: 'Yeni Kayıt',
+        usernameLabel: 'Kullanıcı Adı',
+        usernamePlaceholder: 'Kullanıcı adınızı girin',
+        passwordLabel: 'Şifre',
+        passwordPlaceholder: 'Şifrenizi girin',
+        loginSubmitBtn: 'Uygulamaya Gir',
+        displayNameLabel: 'Görünen Ad (İsteğe bağlı)',
+        displayNamePlaceholder: 'Örn: Mehmet veya Nesrin',
+        regUsernameLabel: 'Kullanıcı Adı Seçin',
+        regUsernamePlaceholder: 'En az 3 karakter',
+        regPasswordLabel: 'Şifre',
+        regPasswordPlaceholder: 'En az 4 karakter',
+        registerSubmitBtn: 'Hesap Oluştur ve Gir',
+        privacyTitle: '• Gizlilik ve Veri Paylaşmadan Bağlantı Gönderme:',
+        privacyDesc: 'Bağlantıyı arkadaşlarınıza gönderdiğinizde yalnızca uygulama açılır; hesap verileriniz asla paylaşılmaz.',
+        headerTitle: 'Kumarhane Seans Yönetimi',
+        activeUserPrefix: 'Hesap:',
+        logoutBtn: 'Çıkış',
+        logoutBtnFull: 'Hesaptan Çık',
+        navDashboard: 'Panel',
+        navAdd: 'Seans Ekle',
+        navReport: 'Excel Raporu',
+        navBackup: 'Yedek & Ayar',
+        kpiNet: 'Net Kâr / Zarar',
+        kpiBuyIn: 'Toplam Giriş (Buy-In)',
+        kpiCashOut: 'Toplam Çıkış (Cash-Out)',
+        kpiWinRate: 'Kazanma Oranı',
+        kpiSessions: 'Seans Sayısı',
+        kpiBest: 'En İyi Seans',
+        chartTrendTitle: 'Kümülatif Kâr / Zarar Trend Grafiği',
+        chartCasinoTitle: 'Kumarhaneye Göre Kâr / Zarar Grafiği',
+        chartCumulativeDataset: 'Kümülatif K/Z',
+        chartCasinoDataset: 'Kumarhane K/Z',
+        dashEmptyTitle: 'Arşiviniz henüz boş',
+        dashEmptyDesc: 'Alt menüden «Seans Ekle» sekmesine geçerek hazır şehir ve kumarhane listesinden ilk seansınızı kaydedin.',
+        dashEmptyBtn: '+ İlk Seansı Kaydet',
+        formTitleAdd: 'Yeni Seans Kaydet',
+        formTitleEdit: 'Seansı Düzenle',
+        cancelEditBtn: 'Düzenlemeyi İptal Et',
+        fieldDate: 'Seans Tarihi',
+        fieldCurrency: 'Para Birimi',
+        fieldCity: 'Şehir',
+        quickAddCityBtn: '+ Yeni Şehir Ekle',
+        quickCityPlaceholder: 'Yeni şehir adı (Örn: Antalya)',
+        fieldCasino: 'Kumarhane Adı',
+        quickAddCasinoBtn: '+ Yeni Kumarhane Ekle',
+        quickCasinoPlaceholder: 'Yeni kumarhane adı (Örn: Kaya Palazzo)',
+        addBtn: 'Ekle',
+        fieldGame: 'Oyun Türü',
+        fieldBuyIn: 'Giriş Tutarı (Buy-In)',
+        fieldCashOut: 'Çıkış Tutarı (Cash-Out)',
+        liveNetLabel: 'Hesaplanan Net Sonuç:',
+        fieldNotes: 'Notlar ve Açıklama (İsteğe bağlı)',
+        fieldNotesPlaceholder: 'Masa, oyun veya önemli notlar...',
+        saveSessionBtn: 'Seansı Arşive Kaydet',
+        reportHeading: 'Tablo ve Liste Raporu (Excel Görünümü)',
+        searchPlaceholder: 'Kumarhane, şehir, oyun veya notlarda ara...',
+        filterAllCities: 'Tüm Şehirler',
+        filterAllCasinos: 'Tüm Kumarhaneler',
+        filterAllResults: 'Tüm Sonuçlar (Kazanç / Kayıp / Başabaş)',
+        filterWins: 'Sadece Kazanç (+)',
+        filterLosses: 'Sadece Kayıp (-)',
+        filterEven: 'Başabaş (0)',
+        colDate: 'Tarih',
+        colCity: 'Şehir',
+        colCasino: 'Kumarhane',
+        colGame: 'Oyun',
+        colCurrency: 'Birim',
+        colBuyIn: 'Giriş',
+        colCashOut: 'Çıkış',
+        colNet: 'Net K/Z',
+        colNotes: 'Not',
+        colActions: 'İşlem',
+        totalRowLabel: 'Filtrelenen Satırların Toplamı:',
+        tableEmptyRow: 'Mevcut filtreye uygun seans bulunamadı.',
+        safeStorageTitle: 'Verileriniz telefon hafızasında kalıcı olarak güvende',
+        safeStorageDesc: 'Her gün yedek almanıza gerek yoktur; tüm seanslarınız, şehirleriniz ve kumarhaneleriniz cihazınızda kalıcı olarak saklanır. Sadece telefon değiştirirken veya tarayıcı verilerini tamamen silerken Excel yedeği almanız yeterlidir.',
+        backupBoxTitle: 'Yedekleme ve Veri Aktarımı (Excel / CSV)',
+        backupBoxDesc: 'Tam yedek indirin veya yeni telefona taşımak için önceki Excel dosyasını yükleyin.',
+        exportExcelBtn: '⬇ Excel Dosyası İndir (.xlsx)',
+        exportCsvBtn: '⬇ CSV İndir',
+        importModeLabel: 'Excel Yükleme Modu:',
+        importModeMerge: 'Mevcut seanslara ekle (Merge)',
+        importModeReplace: 'Mevcut seansların yerine koy (Replace)',
+        importExcelBtn: '⬆ Excel / CSV Dosyası Seç ve Yükle',
+        manageCitiesTitle: 'Şehir Yönetimi (Hazır + Özel)',
+        manageCasinosTitle: 'Kumarhane Yönetimi (Hazır + Özel)',
+        accountBoxTitle: 'Güvenli Hesap Çıkışı',
+        accountBoxDesc: 'Çıkış yaptığınızda verileriniz silinmez, tekrar giriş yaptığınızda hazır olur.',
+        deleteTitle: 'Bu seans silinsin mi?',
+        deleteDesc: 'Bu satır rapor tablosundan ve panelden kaldırılır.',
+        cancelBtn: 'İptal',
+        confirmDeleteBtn: 'Evet, Sil',
+        toastUsernameShort: 'Kullanıcı adı en az 3 karakter olmalıdır.',
+        toastPasswordShort: 'Şifre en az 4 karakter olmalıdır.',
+        toastUserExists: 'Bu kullanıcı adı zaten kayıtlı.',
+        toastRegSuccess: 'Hesap başarıyla oluşturuldu.',
+        toastFillCredentials: 'Lütfen kullanıcı adı ve şifre girin.',
+        toastUserNotFound: 'Bu kullanıcı adıyla hesap bulunamadı.',
+        toastWrongPassword: 'Şifre hatalı.',
+        toastWelcome: 'Hoş geldiniz',
+        toastLoggedOut: 'Çıkış yapıldı. Verileriniz güvende.',
+        toastSessionAdded: 'Yeni seans kaydedildi.',
+        toastSessionUpdated: 'Seans güncellendi.',
+        toastSessionDeleted: 'Seans silindi.',
+        toastCityAdded: 'Yeni şehir listeye eklendi.',
+        toastCasinoAdded: 'Yeni kumarhane listeye eklendi.',
+        toastItemRemoved: 'Özel kayıt kaldırıldı.',
+        toastNothingToExport: 'Dışa aktarılacak seans yok.',
+        toastExportSuccess: 'Excel dosyası indirildi.',
+        toastImportEmpty: 'Seçilen dosya boş.',
+        toastImportNoValidRows: 'Dosyada geçerli satır bulunamadı.',
+        toastImportSuccess: 'seans başarıyla içe aktarıldı.',
+        toastImportError: 'Excel veya CSV dosyası okunamadı.'
+      },
+      en: {
+        dir: 'ltr',
+        pageTitle: 'Pro Casino Session Tracker',
+        langLabel: 'Language',
+        appTitle: 'Pro Casino Session Tracker',
+        authSubtitle: 'Sign in with your personal username and password. Each user’s archive stays strictly on their own device and sharing the link never shares your data.',
+        tabLogin: 'Sign In',
+        tabRegister: 'Register',
+        usernameLabel: 'Username',
+        usernamePlaceholder: 'Enter your username',
+        passwordLabel: 'Password',
+        passwordPlaceholder: 'Enter your password',
+        loginSubmitBtn: 'Enter App',
+        displayNameLabel: 'Display Name (Optional)',
+        displayNamePlaceholder: 'e.g. Alex or Maya',
+        regUsernameLabel: 'Choose Username',
+        regUsernamePlaceholder: 'At least 3 characters',
+        regPasswordLabel: 'Password',
+        regPasswordPlaceholder: 'At least 4 characters',
+        registerSubmitBtn: 'Create Account & Enter',
+        privacyTitle: '• Privacy & Zero-Data Link Sharing:',
+        privacyDesc: 'When you share this app link with friends, only the app loads—none of your sessions or account data are ever transmitted.',
+        headerTitle: 'Casino Session Manager',
+        activeUserPrefix: 'Account:',
+        logoutBtn: 'Log Out',
+        logoutBtnFull: 'Log Out of Account',
+        navDashboard: 'Dashboard',
+        navAdd: 'Log Session',
+        navReport: 'Excel Report',
+        navBackup: 'Backup & Lists',
+        kpiNet: 'Net Profit / Loss',
+        kpiBuyIn: 'Total Buy-In',
+        kpiCashOut: 'Total Cash-Out',
+        kpiWinRate: 'Win Rate',
+        kpiSessions: 'Sessions',
+        kpiBest: 'Best Session',
+        chartTrendTitle: 'Cumulative Profit / Loss Trend',
+        chartCasinoTitle: 'Profit / Loss by Casino',
+        chartCumulativeDataset: 'Cumulative P&L',
+        chartCasinoDataset: 'Casino P&L',
+        dashEmptyTitle: 'Your session archive is empty',
+        dashEmptyDesc: 'Tap «Log Session» below to record your first session using built-in cities and casinos, or import an Excel backup in «Backup & Lists».',
+        dashEmptyBtn: '+ Log First Session',
+        formTitleAdd: 'Log New Session',
+        formTitleEdit: 'Edit Session',
+        cancelEditBtn: 'Cancel Edit',
+        fieldDate: 'Session Date',
+        fieldCurrency: 'Currency',
+        fieldCity: 'City',
+        quickAddCityBtn: '+ Add New City',
+        quickCityPlaceholder: 'New city name (e.g. Antalya)',
+        fieldCasino: 'Casino',
+        quickAddCasinoBtn: '+ Add New Casino',
+        quickCasinoPlaceholder: 'New casino name (e.g. Kaya Palazzo)',
+        addBtn: 'Add',
+        fieldGame: 'Game Type',
+        fieldBuyIn: 'Buy-In Amount',
+        fieldCashOut: 'Cash-Out Amount',
+        liveNetLabel: 'Calculated Net Result:',
+        fieldNotes: 'Notes & Details (Optional)',
+        fieldNotesPlaceholder: 'Table notes, players, or remarks...',
+        saveSessionBtn: 'Save Session to Archive',
+        reportHeading: 'Spreadsheet-Style Report Table',
+        searchPlaceholder: 'Search casino, city, game, or notes...',
+        filterAllCities: 'All Cities',
+        filterAllCasinos: 'All Casinos',
+        filterAllResults: 'All Results (Win / Loss / Even)',
+        filterWins: 'Wins Only (+)',
+        filterLosses: 'Losses Only (-)',
+        filterEven: 'Even Only (0)',
+        colDate: 'Date',
+        colCity: 'City',
+        colCasino: 'Casino',
+        colGame: 'Game',
+        colCurrency: 'Curr.',
+        colBuyIn: 'Buy-In',
+        colCashOut: 'Cash-Out',
+        colNet: 'Net P&L',
+        colNotes: 'Notes',
+        colActions: 'Actions',
+        totalRowLabel: 'Totals for Filtered Rows:',
+        tableEmptyRow: 'No sessions match the current filters.',
+        safeStorageTitle: 'Your data is persistently saved on your phone',
+        safeStorageDesc: 'You do NOT need to back up every day—all sessions, custom cities, and casinos stay saved in your device’s persistent storage even after closing the app or logging out. Simply export an Excel file whenever you switch phones or clear browser website data.',
+        backupBoxTitle: 'Backup & Data Migration (Excel / CSV)',
+        backupBoxDesc: 'Export a complete backup or import an Excel file to restore records on a new phone.',
+        exportExcelBtn: '⬇ Download Excel (.xlsx)',
+        exportCsvBtn: '⬇ Download CSV',
+        importModeLabel: 'Excel Import Mode:',
+        importModeMerge: 'Merge with current sessions',
+        importModeReplace: 'Replace all current sessions',
+        importExcelBtn: '⬆ Choose & Import Excel / CSV',
+        manageCitiesTitle: 'Cities Manager (Built-in + Custom)',
+        manageCasinosTitle: 'Casinos Manager (Built-in + Custom)',
+        accountBoxTitle: 'Sign Out Safely',
+        accountBoxDesc: 'Signing out keeps your saved archive intact for your next login.',
+        deleteTitle: 'Delete this session?',
+        deleteDesc: 'This row will be removed from your report and dashboard.',
+        cancelBtn: 'Cancel',
+        confirmDeleteBtn: 'Yes, Delete',
+        toastUsernameShort: 'Username must be at least 3 characters.',
+        toastPasswordShort: 'Password must be at least 4 characters.',
+        toastUserExists: 'This username is already taken.',
+        toastRegSuccess: 'Account created successfully.',
+        toastFillCredentials: 'Please enter username and password.',
+        toastUserNotFound: 'Account not found.',
+        toastWrongPassword: 'Incorrect password.',
+        toastWelcome: 'Welcome',
+        toastLoggedOut: 'Logged out. Your data remains safely stored.',
+        toastSessionAdded: 'New session saved.',
+        toastSessionUpdated: 'Session updated.',
+        toastSessionDeleted: 'Session deleted.',
+        toastCityAdded: 'New city added to presets.',
+        toastCasinoAdded: 'New casino added to presets.',
+        toastItemRemoved: 'Custom item removed.',
+        toastNothingToExport: 'No sessions available to export.',
+        toastExportSuccess: 'Excel file downloaded.',
+        toastImportEmpty: 'Selected file is empty.',
+        toastImportNoValidRows: 'No valid rows found in the file.',
+        toastImportSuccess: 'sessions imported successfully.',
+        toastImportError: 'Failed to read Excel or CSV file.'
+      },
+      ru: {
+        dir: 'ltr',
+        pageTitle: 'Профессиональный учёт сессий казино',
+        langLabel: 'Язык / Language',
+        appTitle: 'Профессиональный учёт сессий казино',
+        authSubtitle: 'Войдите под своим логином и паролем. Данные каждого пользователя хранятся отдельно на его устройстве и не передаются по ссылке.',
+        tabLogin: 'Вход',
+        tabRegister: 'Регистрация',
+        usernameLabel: 'Имя пользователя',
+        usernamePlaceholder: 'Введите имя пользователя',
+        passwordLabel: 'Пароль',
+        passwordPlaceholder: 'Введите пароль',
+        loginSubmitBtn: 'Войти',
+        displayNameLabel: 'Отображаемое имя (необязательно)',
+        displayNamePlaceholder: 'Например: Иван или Анна',
+        regUsernameLabel: 'Выберите логин',
+        regUsernamePlaceholder: 'Минимум 3 символа',
+        regPasswordLabel: 'Пароль',
+        regPasswordPlaceholder: 'Минимум 4 символа',
+        registerSubmitBtn: 'Создать аккаунт и войти',
+        privacyTitle: '• Конфиденциальность и отправка ссылки:',
+        privacyDesc: 'При отправке ссылки друзьям открывается только приложение — ваши сессии и личные данные никогда не передаются.',
+        headerTitle: 'Учёт сессий казино',
+        activeUserPrefix: 'Аккаунт:',
+        logoutBtn: 'Выход',
+        logoutBtnFull: 'Выйти из аккаунта',
+        navDashboard: 'Дашборд',
+        navAdd: 'Добавить',
+        navReport: 'Таблица Excel',
+        navBackup: 'Бэкап и списки',
+        kpiNet: 'Чистый результат',
+        kpiBuyIn: 'Всего вход (Buy-In)',
+        kpiCashOut: 'Всего выход (Cash-Out)',
+        kpiWinRate: 'Процент побед',
+        kpiSessions: 'Сессий',
+        kpiBest: 'Лучшая сессия',
+        chartTrendTitle: 'График накопительной прибыли / убытка',
+        chartCasinoTitle: 'Прибыль / убыток по казино',
+        chartCumulativeDataset: 'Накопительный итог',
+        chartCasinoDataset: 'Итог по казино',
+        dashEmptyTitle: 'Ваш архив пока пуст',
+        dashEmptyDesc: 'Перейдите во вкладку «Добавить» внизу, чтобы записать первую сессию, или импортируйте файл Excel во вкладке «Бэкап и списки».',
+        dashEmptyBtn: '+ Добавить первую сессию',
+        formTitleAdd: 'Новая сессия',
+        formTitleEdit: 'Редактировать сессию',
+        cancelEditBtn: 'Отмена',
+        fieldDate: 'Дата сессии',
+        fieldCurrency: 'Валюта',
+        fieldCity: 'Город',
+        quickAddCityBtn: '+ Новый город',
+        quickCityPlaceholder: 'Название города (напр. Antalya)',
+        fieldCasino: 'Казино',
+        quickAddCasinoBtn: '+ Новое казино',
+        quickCasinoPlaceholder: 'Название казино (напр. Kaya Palazzo)',
+        addBtn: 'Добавить',
+        fieldGame: 'Тип игры',
+        fieldBuyIn: 'Сумма входа (Buy-In)',
+        fieldCashOut: 'Сумма выхода (Cash-Out)',
+        liveNetLabel: 'Чистый итог:',
+        fieldNotes: 'Заметки (необязательно)',
+        fieldNotesPlaceholder: 'Заметки об игре или столе...',
+        saveSessionBtn: 'Сохранить сессию',
+        reportHeading: 'Табличный отчёт (вид Excel)',
+        searchPlaceholder: 'Поиск по казино, городу, игре или заметкам...',
+        filterAllCities: 'Все города',
+        filterAllCasinos: 'Все казино',
+        filterAllResults: 'Все результаты (Победа / Проигрыш / Ноль)',
+        filterWins: 'Только победы (+)',
+        filterLosses: 'Только проигрыши (-)',
+        filterEven: 'Ноль (0)',
+        colDate: 'Дата',
+        colCity: 'Город',
+        colCasino: 'Казино',
+        colGame: 'Игра',
+        colCurrency: 'Валюта',
+        colBuyIn: 'Вход',
+        colCashOut: 'Выход',
+        colNet: 'Итог',
+        colNotes: 'Заметки',
+        colActions: 'Действия',
+        totalRowLabel: 'Итого по выбранным строкам:',
+        tableEmptyRow: 'Нет сессий, подходящих под фильтр.',
+        safeStorageTitle: 'Ваши данные надёжно сохранены в памяти телефона',
+        safeStorageDesc: 'Не нужно делать бэкап каждый день — все сессии, города и казино хранятся постоянно на устройстве даже после закрытия приложения или выхода из аккаунта. Экспорт в Excel нужен только при смене телефона или полной очистке данных браузера.',
+        backupBoxTitle: 'Резервное копирование и перенос (Excel / CSV)',
+        backupBoxDesc: 'Скачайте полную копию или загрузите файл Excel на новом телефоне.',
+        exportExcelBtn: '⬇ Скачать Excel (.xlsx)',
+        exportCsvBtn: '⬇ Скачать CSV',
+        importModeLabel: 'Режим импорта Excel:',
+        importModeMerge: 'Добавить к текущим сессиям (Merge)',
+        importModeReplace: 'Заменить текущие сессии (Replace)',
+        importExcelBtn: '⬆ Выбрать и загрузить Excel / CSV',
+        manageCitiesTitle: 'Города (встроенные + свои)',
+        manageCasinosTitle: 'Казино (встроенные + свои)',
+        accountBoxTitle: 'Безопасный выход',
+        accountBoxDesc: 'При выходе ваши данные сохраняются и будут доступны при следующем входе.',
+        deleteTitle: 'Удалить эту сессию?',
+        deleteDesc: 'Строка будет удалена из таблицы и дашборда.',
+        cancelBtn: 'Отмена',
+        confirmDeleteBtn: 'Да, удалить',
+        toastUsernameShort: 'Логин должен содержать минимум 3 символа.',
+        toastPasswordShort: 'Пароль должен содержать минимум 4 символа.',
+        toastUserExists: 'Этот логин уже занят.',
+        toastRegSuccess: 'Аккаунт успешно создан.',
+        toastFillCredentials: 'Введите логин и пароль.',
+        toastUserNotFound: 'Пользователь не найден.',
+        toastWrongPassword: 'Неверный пароль.',
+        toastWelcome: 'Добро пожаловать',
+        toastLoggedOut: 'Вы вышли из аккаунта. Данные сохранены.',
+        toastSessionAdded: 'Сессия сохранена.',
+        toastSessionUpdated: 'Сессия обновлена.',
+        toastSessionDeleted: 'Сессия удалена.',
+        toastCityAdded: 'Город добавлен в список.',
+        toastCasinoAdded: 'Казино добавлено в список.',
+        toastItemRemoved: 'Пользовательский элемент удалён.',
+        toastNothingToExport: 'Нет сессий для экспорта.',
+        toastExportSuccess: 'Файл Excel скачан.',
+        toastImportEmpty: 'Файл пуст.',
+        toastImportNoValidRows: 'В файле не найдено корректных строк.',
+        toastImportSuccess: 'сессий импортировано.',
+        toastImportError: 'Ошибка чтения Excel или CSV.'
+      },
+      fr: {
+        dir: 'ltr',
+        pageTitle: 'Gestionnaire Pro des Sessions Casino',
+        langLabel: 'Langue / Language',
+        appTitle: 'Gestionnaire Pro des Sessions Casino',
+        authSubtitle: 'Connectez-vous avec votre identifiant et mot de passe. Les données de chaque utilisateur restent sur son appareil et ne sont jamais partagées via le lien.',
+        tabLogin: 'Connexion',
+        tabRegister: 'Inscription',
+        usernameLabel: 'Nom d’utilisateur',
+        usernamePlaceholder: 'Entrez votre identifiant',
+        passwordLabel: 'Mot de passe',
+        passwordPlaceholder: 'Entrez votre mot de passe',
+        loginSubmitBtn: 'Entrer',
+        displayNameLabel: 'Nom affiché (facultatif)',
+        displayNamePlaceholder: 'Ex. : Léo ou Camille',
+        regUsernameLabel: 'Choisir un identifiant',
+        regUsernamePlaceholder: 'Au moins 3 caractères',
+        regPasswordLabel: 'Mot de passe',
+        regPasswordPlaceholder: 'Au moins 4 caractères',
+        registerSubmitBtn: 'Créer le compte',
+        privacyTitle: '• Confidentialité et partage du lien :',
+        privacyDesc: 'Partager ce lien ouvre uniquement l’application : aucune session ni donnée personnelle n’est transmise.',
+        headerTitle: 'Sessions Casino',
+        activeUserPrefix: 'Compte :',
+        logoutBtn: 'Sortir',
+        logoutBtnFull: 'Se déconnecter',
+        navDashboard: 'Tableau',
+        navAdd: 'Ajouter',
+        navReport: 'Rapport Excel',
+        navBackup: 'Sauvegarde',
+        kpiNet: 'Gain / Perte net',
+        kpiBuyIn: 'Total Entrée (Buy-In)',
+        kpiCashOut: 'Total Sortie (Cash-Out)',
+        kpiWinRate: 'Taux de gain',
+        kpiSessions: 'Sessions',
+        kpiBest: 'Meilleure session',
+        chartTrendTitle: 'Évolution cumulée des gains / pertes',
+        chartCasinoTitle: 'Gain / Perte par casino',
+        chartCumulativeDataset: 'Cumul G/P',
+        chartCasinoDataset: 'G/P par casino',
+        dashEmptyTitle: 'Votre archive est vide',
+        dashEmptyDesc: 'Appuyez sur « Ajouter » ci-dessous pour enregistrer votre première session ou importez un fichier Excel dans « Sauvegarde ».',
+        dashEmptyBtn: '+ Ajouter la 1re session',
+        formTitleAdd: 'Nouvelle session',
+        formTitleEdit: 'Modifier la session',
+        cancelEditBtn: 'Annuler',
+        fieldDate: 'Date',
+        fieldCurrency: 'Devise',
+        fieldCity: 'Ville',
+        quickAddCityBtn: '+ Nouvelle ville',
+        quickCityPlaceholder: 'Nom de la ville (ex. Antalya)',
+        fieldCasino: 'Casino',
+        quickAddCasinoBtn: '+ Nouveau casino',
+        quickCasinoPlaceholder: 'Nom du casino (ex. Kaya Palazzo)',
+        addBtn: 'Ajouter',
+        fieldGame: 'Jeu',
+        fieldBuyIn: 'Entrée (Buy-In)',
+        fieldCashOut: 'Sortie (Cash-Out)',
+        liveNetLabel: 'Résultat net calculé :',
+        fieldNotes: 'Notes (facultatif)',
+        fieldNotesPlaceholder: 'Notes sur la table ou la session...',
+        saveSessionBtn: 'Enregistrer la session',
+        reportHeading: 'Rapport tabulaire (vue Excel)',
+        searchPlaceholder: 'Rechercher casino, ville, jeu ou notes...',
+        filterAllCities: 'Toutes les villes',
+        filterAllCasinos: 'Tous les casinos',
+        filterAllResults: 'Tous les résultats (Gain / Perte / Égal)',
+        filterWins: 'Gains uniquement (+)',
+        filterLosses: 'Pertes uniquement (-)',
+        filterEven: 'Égal (0)',
+        colDate: 'Date',
+        colCity: 'Ville',
+        colCasino: 'Casino',
+        colGame: 'Jeu',
+        colCurrency: 'Dev.',
+        colBuyIn: 'Entrée',
+        colCashOut: 'Sortie',
+        colNet: 'Net',
+        colNotes: 'Notes',
+        colActions: 'Actions',
+        totalRowLabel: 'Total des lignes filtrées :',
+        tableEmptyRow: 'Aucune session ne correspond aux filtres.',
+        safeStorageTitle: 'Vos données sont conservées durablement sur votre téléphone',
+        safeStorageDesc: 'Inutile de sauvegarder chaque jour : vos sessions, villes et casinos restent enregistrés même après fermeture de l’app ou déconnexion. Exportez un fichier Excel uniquement lors d’un changement de téléphone.',
+        backupBoxTitle: 'Sauvegarde et migration (Excel / CSV)',
+        backupBoxDesc: 'Exportez une sauvegarde complète ou importez un fichier Excel sur un nouveau téléphone.',
+        exportExcelBtn: '⬇ Télécharger Excel (.xlsx)',
+        exportCsvBtn: '⬇ Télécharger CSV',
+        importModeLabel: 'Mode d’importation Excel :',
+        importModeMerge: 'Fusionner avec les sessions actuelles',
+        importModeReplace: 'Remplacer les sessions actuelles',
+        importExcelBtn: '⬆ Choisir et importer Excel / CSV',
+        manageCitiesTitle: 'Villes (prédéfinies + personnalisées)',
+        manageCasinosTitle: 'Casinos (prédéfinis + personnalisés)',
+        accountBoxTitle: 'Déconnexion sécurisée',
+        accountBoxDesc: 'La déconnexion conserve vos données pour votre prochaine visite.',
+        deleteTitle: 'Supprimer cette session ?',
+        deleteDesc: 'Cette ligne sera retirée du rapport et du tableau de bord.',
+        cancelBtn: 'Annuler',
+        confirmDeleteBtn: 'Oui, supprimer',
+        toastUsernameShort: 'Identifiant : 3 caractères minimum.',
+        toastPasswordShort: 'Mot de passe : 4 caractères minimum.',
+        toastUserExists: 'Cet identifiant existe déjà.',
+        toastRegSuccess: 'Compte créé avec succès.',
+        toastFillCredentials: 'Veuillez remplir identifiant et mot de passe.',
+        toastUserNotFound: 'Compte introuvable.',
+        toastWrongPassword: 'Mot de passe incorrect.',
+        toastWelcome: 'Bienvenue',
+        toastLoggedOut: 'Déconnecté. Vos données sont conservées.',
+        toastSessionAdded: 'Session enregistrée.',
+        toastSessionUpdated: 'Session mise à jour.',
+        toastSessionDeleted: 'Session supprimée.',
+        toastCityAdded: 'Ville ajoutée à la liste.',
+        toastCasinoAdded: 'Casino ajouté à la liste.',
+        toastItemRemoved: 'Élément supprimé.',
+        toastNothingToExport: 'Aucune session à exporter.',
+        toastExportSuccess: 'Fichier Excel téléchargé.',
+        toastImportEmpty: 'Le fichier est vide.',
+        toastImportNoValidRows: 'Aucune ligne valide trouvée.',
+        toastImportSuccess: 'sessions importées.',
+        toastImportError: 'Erreur de lecture du fichier.'
+      },
+      es: {
+        dir: 'ltr',
+        pageTitle: 'Gestor Pro de Sesiones de Casino',
+        langLabel: 'Idioma / Language',
+        appTitle: 'Gestor Pro de Sesiones de Casino',
+        authSubtitle: 'Inicia sesión con tu usuario y contraseña. Los datos de cada usuario quedan en su propio dispositivo y compartir el enlace nunca comparte tus datos.',
+        tabLogin: 'Entrar',
+        tabRegister: 'Registro',
+        usernameLabel: 'Usuario',
+        usernamePlaceholder: 'Ingresa tu usuario',
+        passwordLabel: 'Contraseña',
+        passwordPlaceholder: 'Ingresa tu contraseña',
+        loginSubmitBtn: 'Entrar a la App',
+        displayNameLabel: 'Nombre visible (opcional)',
+        displayNamePlaceholder: 'Ej.: Mateo o Sofía',
+        regUsernameLabel: 'Elige usuario',
+        regUsernamePlaceholder: 'Mínimo 3 caracteres',
+        regPasswordLabel: 'Contraseña',
+        regPasswordPlaceholder: 'Mínimo 4 caracteres',
+        registerSubmitBtn: 'Crear cuenta y entrar',
+        privacyTitle: '• Privacidad y compartir enlace sin datos:',
+        privacyDesc: 'Al enviar el enlace a amigos solo se abre la aplicación; tus sesiones jamás se comparten.',
+        headerTitle: 'Sesiones de Casino',
+        activeUserPrefix: 'Cuenta:',
+        logoutBtn: 'Salir',
+        logoutBtnFull: 'Cerrar sesión',
+        navDashboard: 'Panel',
+        navAdd: 'Registrar',
+        navReport: 'Tabla Excel',
+        navBackup: 'Respaldo',
+        kpiNet: 'Ganancia / Pérdida neta',
+        kpiBuyIn: 'Total Entrada (Buy-In)',
+        kpiCashOut: 'Total Salida (Cash-Out)',
+        kpiWinRate: 'Tasa de acierto',
+        kpiSessions: 'Sesiones',
+        kpiBest: 'Mejor sesión',
+        chartTrendTitle: 'Tendencia acumulada de ganancia / pérdida',
+        chartCasinoTitle: 'Ganancia / Pérdida por casino',
+        chartCumulativeDataset: 'Acumulado G/P',
+        chartCasinoDataset: 'G/P por casino',
+        dashEmptyTitle: 'Tu archivo está vacío',
+        dashEmptyDesc: 'Pulsa «Registrar» abajo para guardar tu primera sesión con ciudades y casinos predefinidos, o importa un Excel en «Respaldo».',
+        dashEmptyBtn: '+ Registrar 1.ª sesión',
+        formTitleAdd: 'Registrar nueva sesión',
+        formTitleEdit: 'Editar sesión',
+        cancelEditBtn: 'Cancelar edición',
+        fieldDate: 'Fecha',
+        fieldCurrency: 'Moneda',
+        fieldCity: 'Ciudad',
+        quickAddCityBtn: '+ Añadir ciudad',
+        quickCityPlaceholder: 'Nueva ciudad (ej. Antalya)',
+        fieldCasino: 'Casino',
+        quickAddCasinoBtn: '+ Añadir casino',
+        quickCasinoPlaceholder: 'Nuevo casino (ej. Kaya Palazzo)',
+        addBtn: 'Añadir',
+        fieldGame: 'Tipo de juego',
+        fieldBuyIn: 'Entrada (Buy-In)',
+        fieldCashOut: 'Salida (Cash-Out)',
+        liveNetLabel: 'Resultado neto calculado:',
+        fieldNotes: 'Notas (opcional)',
+        fieldNotesPlaceholder: 'Notas de la mesa o sesión...',
+        saveSessionBtn: 'Guardar sesión',
+        reportHeading: 'Informe tabular (vista Excel)',
+        searchPlaceholder: 'Buscar casino, ciudad, juego o notas...',
+        filterAllCities: 'Todas las ciudades',
+        filterAllCasinos: 'Todos los casinos',
+        filterAllResults: 'Todos los resultados (Ganancia / Pérdida / Empate)',
+        filterWins: 'Solo ganancias (+)',
+        filterLosses: 'Solo pérdidas (-)',
+        filterEven: 'Empate (0)',
+        colDate: 'Fecha',
+        colCity: 'Ciudad',
+        colCasino: 'Casino',
+        colGame: 'Juego',
+        colCurrency: 'Mon.',
+        colBuyIn: 'Entrada',
+        colCashOut: 'Salida',
+        colNet: 'Neto',
+        colNotes: 'Notas',
+        colActions: 'Acciones',
+        totalRowLabel: 'Total de filas filtradas:',
+        tableEmptyRow: 'No hay sesiones que coincidan con el filtro.',
+        safeStorageTitle: 'Tus datos están guardados permanentemente en tu teléfono',
+        safeStorageDesc: 'No necesitas hacer copias cada día: tus sesiones, ciudades y casinos permanecen guardados incluso al cerrar la app o cerrar sesión. Exporta un Excel solo cuando cambies de teléfono.',
+        backupBoxTitle: 'Respaldo y migración (Excel / CSV)',
+        backupBoxDesc: 'Descarga un respaldo completo o importa un Excel en un teléfono nuevo.',
+        exportExcelBtn: '⬇ Descargar Excel (.xlsx)',
+        exportCsvBtn: '⬇ Descargar CSV',
+        importModeLabel: 'Modo de importación Excel:',
+        importModeMerge: 'Combinar con sesiones actuales (Merge)',
+        importModeReplace: 'Reemplazar sesiones actuales (Replace)',
+        importExcelBtn: '⬆ Elegir e importar Excel / CSV',
+        manageCitiesTitle: 'Ciudades (predefinidas + personalizadas)',
+        manageCasinosTitle: 'Casinos (predefinidos + personalizados)',
+        accountBoxTitle: 'Cerrar sesión de forma segura',
+        accountBoxDesc: 'Al salir, tus datos se mantienen intactos para tu próximo ingreso.',
+        deleteTitle: '¿Eliminar esta sesión?',
+        deleteDesc: 'Esta fila se eliminará de la tabla y del panel.',
+        cancelBtn: 'Cancelar',
+        confirmDeleteBtn: 'Sí, eliminar',
+        toastUsernameShort: 'El usuario debe tener al menos 3 caracteres.',
+        toastPasswordShort: 'La contraseña debe tener al menos 4 caracteres.',
+        toastUserExists: 'Este usuario ya existe.',
+        toastRegSuccess: 'Cuenta creada con éxito.',
+        toastFillCredentials: 'Ingresa usuario y contraseña.',
+        toastUserNotFound: 'Usuario no encontrado.',
+        toastWrongPassword: 'Contraseña incorrecta.',
+        toastWelcome: 'Bienvenido',
+        toastLoggedOut: 'Sesión cerrada. Tus datos siguen guardados.',
+        toastSessionAdded: 'Sesión guardada.',
+        toastSessionUpdated: 'Sesión actualizada.',
+        toastSessionDeleted: 'Sesión eliminada.',
+        toastCityAdded: 'Ciudad añadida a la lista.',
+        toastCasinoAdded: 'Casino añadido a la lista.',
+        toastItemRemoved: 'Elemento eliminado.',
+        toastNothingToExport: 'No hay sesiones para exportar.',
+        toastExportSuccess: 'Archivo Excel descargado.',
+        toastImportEmpty: 'El archivo está vacío.',
+        toastImportNoValidRows: 'No se encontraron filas válidas.',
+        toastImportSuccess: 'sesiones importadas.',
+        toastImportError: 'Error al leer el archivo.'
+      },
+      de: {
+        dir: 'ltr',
+        pageTitle: 'Profi Casino-Session-Manager',
+        langLabel: 'Sprache / Language',
+        appTitle: 'Profi Casino-Session-Manager',
+        authSubtitle: 'Melde dich mit deinem Benutzernamen und Passwort an. Alle Daten bleiben lokal auf deinem Gerät und werden beim Teilen des Links niemals weitergegeben.',
+        tabLogin: 'Anmelden',
+        tabRegister: 'Registrieren',
+        usernameLabel: 'Benutzername',
+        usernamePlaceholder: 'Benutzername eingeben',
+        passwordLabel: 'Passwort',
+        passwordPlaceholder: 'Passwort eingeben',
+        loginSubmitBtn: 'App starten',
+        displayNameLabel: 'Anzeigename (optional)',
+        displayNamePlaceholder: 'z. B. Lukas oder Mia',
+        regUsernameLabel: 'Benutzername wählen',
+        regUsernamePlaceholder: 'Mindestens 3 Zeichen',
+        regPasswordLabel: 'Passwort',
+        regPasswordPlaceholder: 'Mindestens 4 Zeichen',
+        registerSubmitBtn: 'Konto erstellen & starten',
+        privacyTitle: '• Datenschutz & Link ohne Daten teilen:',
+        privacyDesc: 'Beim Teilen des Links öffnet sich nur die App – deine Sessions werden niemals an andere übertragen.',
+        headerTitle: 'Casino-Sessions',
+        activeUserPrefix: 'Konto:',
+        logoutBtn: 'Logout',
+        logoutBtnFull: 'Vom Konto abmelden',
+        navDashboard: 'Dashboard',
+        navAdd: 'Erfassen',
+        navReport: 'Excel-Liste',
+        navBackup: 'Backup & Orte',
+        kpiNet: 'Netto-Gewinn / -Verlust',
+        kpiBuyIn: 'Gesamt Buy-In',
+        kpiCashOut: 'Gesamt Cash-Out',
+        kpiWinRate: 'Gewinnquote',
+        kpiSessions: 'Sessions',
+        kpiBest: 'Beste Session',
+        chartTrendTitle: 'Kumulierter Gewinn-/Verlustverlauf',
+        chartCasinoTitle: 'Gewinn / Verlust nach Casino',
+        chartCumulativeDataset: 'Kumuliert G/V',
+        chartCasinoDataset: 'Casino G/V',
+        dashEmptyTitle: 'Dein Archiv ist noch leer',
+        dashEmptyDesc: 'Tippe unten auf «Erfassen», um deine erste Session mit hinterlegten Städten und Casinos anzulegen, oder importiere ein Excel-Backup.',
+        dashEmptyBtn: '+ Erste Session erfassen',
+        formTitleAdd: 'Neue Session erfassen',
+        formTitleEdit: 'Session bearbeiten',
+        cancelEditBtn: 'Abbrechen',
+        fieldDate: 'Datum',
+        fieldCurrency: 'Währung',
+        fieldCity: 'Stadt',
+        quickAddCityBtn: '+ Neue Stadt',
+        quickCityPlaceholder: 'Neue Stadt (z. B. Antalya)',
+        fieldCasino: 'Casino',
+        quickAddCasinoBtn: '+ Neues Casino',
+        quickCasinoPlaceholder: 'Neues Casino (z. B. Kaya Palazzo)',
+        addBtn: 'Hinzufügen',
+        fieldGame: 'Spielart',
+        fieldBuyIn: 'Buy-In Betrag',
+        fieldCashOut: 'Cash-Out Betrag',
+        liveNetLabel: 'Berechnetes Netto-Ergebnis:',
+        fieldNotes: 'Notizen (optional)',
+        fieldNotesPlaceholder: 'Notizen zum Tisch oder Spiel...',
+        saveSessionBtn: 'Session speichern',
+        reportHeading: 'Tabellenbericht (Excel-Ansicht)',
+        searchPlaceholder: 'Casino, Stadt, Spiel oder Notizen suchen...',
+        filterAllCities: 'Alle Städte',
+        filterAllCasinos: 'Alle Casinos',
+        filterAllResults: 'Alle Ergebnisse (Gewinn / Verlust / Gleich)',
+        filterWins: 'Nur Gewinne (+)',
+        filterLosses: 'Nur Verluste (-)',
+        filterEven: 'Gleichstand (0)',
+        colDate: 'Datum',
+        colCity: 'Stadt',
+        colCasino: 'Casino',
+        colGame: 'Spiel',
+        colCurrency: 'Währ.',
+        colBuyIn: 'Buy-In',
+        colCashOut: 'Cash-Out',
+        colNet: 'Netto',
+        colNotes: 'Notizen',
+        colActions: 'Aktionen',
+        totalRowLabel: 'Summe der gefilterten Zeilen:',
+        tableEmptyRow: 'Keine Sessions für diesen Filter gefunden.',
+        safeStorageTitle: 'Deine Daten sind dauerhaft auf deinem Gerät gespeichert',
+        safeStorageDesc: 'Du musst nicht täglich sichern: Alle Sessions, Städte und Casinos bleiben dauerhaft gespeichert – auch nach dem Schließen der App oder Abmelden. Exportiere nur beim Handywechsel eine Excel-Datei.',
+        backupBoxTitle: 'Backup & Datenübertragung (Excel / CSV)',
+        backupBoxDesc: 'Vollständiges Backup herunterladen oder Excel-Datei auf einem neuen Handy importieren.',
+        exportExcelBtn: '⬇ Excel herunterladen (.xlsx)',
+        exportCsvBtn: '⬇ CSV herunterladen',
+        importModeLabel: 'Excel-Importmodus:',
+        importModeMerge: 'Mit aktuellen Sessions zusammenführen (Merge)',
+        importModeReplace: 'Aktuelle Sessions ersetzen (Replace)',
+        importExcelBtn: '⬆ Excel / CSV auswählen & importieren',
+        manageCitiesTitle: 'Städte verwalten (Standard + Eigene)',
+        manageCasinosTitle: 'Casinos verwalten (Standard + Eigene)',
+        accountBoxTitle: 'Sicher abmelden',
+        accountBoxDesc: 'Beim Abmelden bleiben deine gespeicherten Daten erhalten.',
+        deleteTitle: 'Diese Session löschen?',
+        deleteDesc: 'Diese Zeile wird aus Bericht und Dashboard entfernt.',
+        cancelBtn: 'Abbrechen',
+        confirmDeleteBtn: 'Ja, löschen',
+        toastUsernameShort: 'Benutzername: mindestens 3 Zeichen.',
+        toastPasswordShort: 'Passwort: mindestens 4 Zeichen.',
+        toastUserExists: 'Benutzername existiert bereits.',
+        toastRegSuccess: 'Konto erfolgreich erstellt.',
+        toastFillCredentials: 'Bitte Benutzername und Passwort eingeben.',
+        toastUserNotFound: 'Konto nicht gefunden.',
+        toastWrongPassword: 'Falsches Passwort.',
+        toastWelcome: 'Willkommen',
+        toastLoggedOut: 'Abgemeldet. Deine Daten bleiben gespeichert.',
+        toastSessionAdded: 'Session gespeichert.',
+        toastSessionUpdated: 'Session aktualisiert.',
+        toastSessionDeleted: 'Session gelöscht.',
+        toastCityAdded: 'Stadt hinzugefügt.',
+        toastCasinoAdded: 'Casino hinzugefügt.',
+        toastItemRemoved: 'Eintrag entfernt.',
+        toastNothingToExport: 'Keine Sessions zum Exportieren.',
+        toastExportSuccess: 'Excel-Datei heruntergeladen.',
+        toastImportEmpty: 'Datei ist leer.',
+        toastImportNoValidRows: 'Keine gültigen Zeilen gefunden.',
+        toastImportSuccess: 'Sessions importiert.',
+        toastImportError: 'Fehler beim Lesen der Datei.'
+      }
+    };
+
+    let currentLang = 'fa';
+    let currentUser = null;
+    let activeMainTab = 'dashboard';
+    let pendingDeleteId = null;
+    let trendChartInstance = null;
+    let casinoChartInstance = null;
+
+    function t(key) {
+      const pack = TRANSLATIONS[currentLang] || TRANSLATIONS.fa;
+      return pack[key] !== undefined ? pack[key] : (TRANSLATIONS.fa[key] || key);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const styles = {
+        success: 'bg-emerald-950/95 border-emerald-500/45 text-emerald-200',
+        error: 'bg-red-950/95 border-red-500/45 text-red-200',
+        warning: 'bg-amber-950/95 border-amber-400/45 text-amber-200',
+        info: 'bg-navy-800/95 border-gold-500/45 text-gray-100'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-xs sm:text-sm font-medium leading-relaxed transition-all duration-300 ${styles[type] || styles.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-8px)';
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    /**
+     * Language Switching & Automatic RTL/LTR Direction
+     */
+    function applyTranslations() {
+      const pack = TRANSLATIONS[currentLang] || TRANSLATIONS.fa;
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = pack.dir || 'ltr';
+      document.getElementById('pageTitle').textContent = t('pageTitle');
+
+      const authSel = document.getElementById('authLangSelect');
+      const appSel = document.getElementById('appLangSelect');
+      if (authSel) authSel.value = currentLang;
+      if (appSel) appSel.value = currentLang;
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (key && pack[key] !== undefined) {
+          el.textContent = pack[key];
+        }
+      });
+
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        if (key && pack[key] !== undefined) {
+          el.placeholder = pack[key];
+        }
+      });
+
+      if (currentUser) {
+        const editId = document.getElementById('editingSessionId').value;
+        document.getElementById('sessionFormTitle').textContent = editId ? t('formTitleEdit') : t('formTitleAdd');
+        refreshAllViews();
+      }
+    }
+
+    function setLanguage(langCode) {
+      if (!SUPPORTED_LANGS.includes(langCode)) return;
+      currentLang = langCode;
+      try {
+        localStorage.setItem(STORAGE_KEYS.LANG, langCode);
+      } catch (e) {
+        console.error(e);
+      }
+      applyTranslations();
+    }
+
+    /**
+     * Multi-User Storage Helpers (Strictly isolated per username)
+     */
+    function hashPassword(username, password) {
+      const raw = `${username.trim().toLowerCase()}::${password}`;
+      let hash = 2166136261;
+      for (let i = 0; i < raw.length; i++) {
+        hash ^= raw.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+      return (hash >>> 0).toString(16);
+    }
+
+    function getUsers() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.USERS);
+        const list = raw ? JSON.parse(raw) : [];
+        return Array.isArray(list) ? list : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveUsers(users) {
+      localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
+    }
+
+    function getUserStoreKey(username) {
+      return `${STORAGE_KEYS.USER_DATA_PREFIX}${encodeURIComponent(username.trim().toLowerCase())}`;
+    }
+
+    function getUserArchive(username) {
+      const defaultArchive = {
+        sessions: [],
+        customCities: [],
+        customCasinos: []
+      };
+      if (!username) return defaultArchive;
+      try {
+        const raw = localStorage.getItem(getUserStoreKey(username));
+        if (!raw) return defaultArchive;
+        const parsed = JSON.parse(raw);
+        return {
+          sessions: Array.isArray(parsed.sessions) ? parsed.sessions : [],
+          customCities: Array.isArray(parsed.customCities) ? parsed.customCities : [],
+          customCasinos: Array.isArray(parsed.customCasinos) ? parsed.customCasinos : []
+        };
+      } catch {
+        return defaultArchive;
+      }
+    }
+
+    function saveUserArchive(username, archive) {
+      if (!username) return;
+      localStorage.setItem(getUserStoreKey(username), JSON.stringify(archive));
+    }
+
+    /**
+     * Auth Tab & Handlers
+     */
+    function switchAuthTab(tab) {
+      const loginForm = document.getElementById('loginForm');
+      const registerForm = document.getElementById('registerForm');
+      const loginBtn = document.getElementById('tabLoginBtn');
+      const regBtn = document.getElementById('tabRegisterBtn');
+
+      if (tab === 'login') {
+        loginForm.classList.remove('hidden');
+        registerForm.classList.add('hidden');
+        loginBtn.className = 'py-2.5 px-3 rounded-xl text-sm font-bold transition bg-gold-500 text-navy-950 shadow';
+        regBtn.className = 'py-2.5 px-3 rounded-xl text-sm font-bold transition text-gray-400 hover:text-white';
+      } else {
+        registerForm.classList.remove('hidden');
+        loginForm.classList.add('hidden');
+        regBtn.className = 'py-2.5 px-3 rounded-xl text-sm font-bold transition bg-gold-500 text-navy-950 shadow';
+        loginBtn.className = 'py-2.5 px-3 rounded-xl text-sm font-bold transition text-gray-400 hover:text-white';
+      }
+    }
+
+    function handleRegister(event) {
+      event.preventDefault();
+      const displayName = document.getElementById('regDisplayName').value.trim();
+      const username = document.getElementById('regUsername').value.trim();
+      const password = document.getElementById('regPassword').value;
+
+      if (username.length < 3) {
+        showToast(t('toastUsernameShort'), 'warning');
+        return;
+      }
+      if (password.length < 4) {
+        showToast(t('toastPasswordShort'), 'warning');
+        return;
+      }
+
+      const users = getUsers();
+      if (users.some(u => u.username.toLowerCase() === username.toLowerCase())) {
+        showToast(t('toastUserExists'), 'error');
+        return;
+      }
+
+      const newUser = {
+        username,
+        displayName: displayName || username,
+        passwordHash: hashPassword(username, password)
+      };
+
+      users.push(newUser);
+      saveUsers(users);
+      // Clean empty session archive for the new user
+      saveUserArchive(newUser.username, { sessions: [], customCities: [], customCasinos: [] });
+
+      document.getElementById('registerForm').reset();
+      enterAppAsUser(newUser);
+      showToast(t('toastRegSuccess'), 'success');
+    }
+
+    function handleLogin(event) {
+      event.preventDefault();
+      const username = document.getElementById('loginUsername').value.trim();
+      const password = document.getElementById('loginPassword').value;
+
+      if (!username || !password) {
+        showToast(t('toastFillCredentials'), 'warning');
+        return;
+      }
+
+      const users = getUsers();
+      const user = users.find(u => u.username.toLowerCase() === username.toLowerCase());
+      if (!user) {
+        showToast(t('toastUserNotFound'), 'error');
+        return;
+      }
+      if (user.passwordHash !== hashPassword(user.username, password)) {
+        showToast(t('toastWrongPassword'), 'error');
+        return;
+      }
+
+      document.getElementById('loginForm').reset();
+      enterAppAsUser(user);
+      showToast(`${t('toastWelcome')} ${user.displayName}!`, 'success');
+    }
+
+    function enterAppAsUser(user) {
+      currentUser = user;
+      localStorage.setItem(STORAGE_KEYS.ACTIVE_USER, user.username);
+
+      document.getElementById('authView').classList.add('hidden');
+      document.getElementById('appView').classList.remove('hidden');
+      document.getElementById('bottomNav').classList.remove('hidden');
+
+      document.getElementById('activeUserLabel').textContent =
+        user.displayName === user.username ? `@${user.username}` : `${user.displayName} (@${user.username})`;
+
+      resetSessionForm();
+      switchMainTab('dashboard');
+      refreshAllViews();
+    }
+
+    function handleLogout() {
+      currentUser = null;
+      localStorage.removeItem(STORAGE_KEYS.ACTIVE_USER);
+      closeDeleteModal();
+
+      document.getElementById('appView').classList.add('hidden');
+      document.getElementById('bottomNav').classList.add('hidden');
+      document.getElementById('authView').classList.remove('hidden');
+      switchAuthTab('login');
+      showToast(t('toastLoggedOut'), 'info');
+    }
+
+    /**
+     * Bottom Navigation Tab Switcher (4 Views)
+     */
+    function switchMainTab(tabName) {
+      activeMainTab = tabName;
+      const tabs = ['dashboard', 'add', 'report', 'backup'];
+
+      tabs.forEach(tab => {
+        const viewEl = document.getElementById(`view-${tab}`);
+        const navBtn = document.getElementById(`navBtn-${tab}`);
+        if (tab === tabName) {
+          viewEl.classList.remove('hidden');
+          navBtn.className = 'flex flex-col items-center justify-center py-1.5 rounded-xl text-gold-400 bg-gold-500/10 font-bold transition';
+        } else {
+          viewEl.classList.add('hidden');
+          navBtn.className = 'flex flex-col items-center justify-center py-1.5 rounded-xl text-gray-400 hover:text-white font-semibold transition';
+        }
+      });
+
+      if (tabName === 'dashboard') {
+        renderCharts();
+      } else if (tabName === 'report') {
+        renderReportTable();
+      } else if (tabName === 'backup') {
+        renderLocationsManager();
+      }
+    }
+
+    /**
+     * Smart Cities & Casinos Management
+     */
+    function getAllCities() {
+      const archive = currentUser ? getUserArchive(currentUser.username) : { customCities: [] };
+      const combined = [...BUILTIN_CITIES, ...archive.customCities];
+      return Array.from(new Set(combined.map(c => c.trim()).filter(Boolean)));
+    }
+
+    function getAllCasinos() {
+      const archive = currentUser ? getUserArchive(currentUser.username) : { customCasinos: [] };
+      const map = new Map();
+      BUILTIN_CASINOS.forEach(item => map.set(item.name.toLowerCase(), item));
+      archive.customCasinos.forEach(item => map.set(item.name.toLowerCase(), item));
+      return Array.from(map.values());
+    }
+
+    function populateCityAndCasinoDropdowns(selectedCity = '', selectedCasino = '') {
+      const cities = getAllCities();
+      const casinos = getAllCasinos();
+
+      const citySelect = document.getElementById('sessionCity');
+      const prevCity = selectedCity || citySelect.value || 'Kyrenia (Girne)';
+
+      citySelect.innerHTML = cities
+        .map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`)
+        .join('');
+      citySelect.value = cities.includes(prevCity) ? prevCity : cities[0];
+
+      populateCasinoOptionsForCity(citySelect.value, selectedCasino);
+    }
+
+    function populateCasinoOptionsForCity(cityName, preferredCasino = '') {
+      const casinos = getAllCasinos();
+      const casinoSelect = document.getElementById('sessionCasino');
+      const currentCasino = preferredCasino || casinoSelect.value;
+
+      const matching = casinos.filter(c => c.city === cityName);
+      const others = casinos.filter(c => c.city !== cityName);
+
+      let html = '';
+      if (matching.length > 0) {
+        html += matching
+          .map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`)
+          .join('');
+      }
+      if (others.length > 0) {
+        html += `<option disabled>──────────────</option>`;
+        html += others
+          .map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)} (${escapeHtml(c.city)})</option>`)
+          .join('');
+      }
+
+      casinoSelect.innerHTML = html;
+      const allNames = casinos.map(c => c.name);
+      if (currentCasino && allNames.includes(currentCasino)) {
+        casinoSelect.value = currentCasino;
+      } else if (matching.length > 0) {
+        casinoSelect.value = matching[0].name;
+      }
+    }
+
+    function onCitySelectionChange() {
+      const cityVal = document.getElementById('sessionCity').value;
+      populateCasinoOptionsForCity(cityVal);
+    }
+
+    function toggleQuickAdd(type) {
+      if (type === 'city') {
+        const box = document.getElementById('quickAddCityBox');
+        box.classList.toggle('hidden');
+        if (!box.classList.contains('hidden')) document.getElementById('quickCityInput').focus();
+      } else {
+        const box = document.getElementById('quickAddCasinoBox');
+        box.classList.toggle('hidden');
+        if (!box.classList.contains('hidden')) document.getElementById('quickCasinoInput').focus();
+      }
+    }
+
+    function saveQuickCity() {
+      if (!currentUser) return;
+      const input = document.getElementById('quickCityInput');
+      const cityName = input.value.trim();
+      if (!cityName) return;
+
+      const archive = getUserArchive(currentUser.username);
+      if (!getAllCities().some(c => c.toLowerCase() === cityName.toLowerCase())) {
+        archive.customCities.push(cityName);
+        saveUserArchive(currentUser.username, archive);
+      }
+
+      input.value = '';
+      document.getElementById('quickAddCityBox').classList.add('hidden');
+      populateCityAndCasinoDropdowns(cityName);
+      renderLocationsManager();
+      showToast(t('toastCityAdded'), 'success');
+    }
+
+    function saveQuickCasino() {
+      if (!currentUser) return;
+      const input = document.getElementById('quickCasinoInput');
+      const casinoName = input.value.trim();
+      const cityName = document.getElementById('sessionCity').value || 'Kyrenia (Girne)';
+      if (!casinoName) return;
+
+      const archive = getUserArchive(currentUser.username);
+      if (!getAllCasinos().some(c => c.name.toLowerCase() === casinoName.toLowerCase())) {
+        archive.customCasinos.push({ name: casinoName, city: cityName });
+        saveUserArchive(currentUser.username, archive);
+      }
+
+      input.value = '';
+      document.getElementById('quickAddCasinoBox').classList.add('hidden');
+      populateCityAndCasinoDropdowns(cityName, casinoName);
+      renderLocationsManager();
+      showToast(t('toastCasinoAdded'), 'success');
+    }
+
+    function addCityFromManager() {
+      if (!currentUser) return;
+      const input = document.getElementById('manageCityInput');
+      const cityName = input.value.trim();
+      if (!cityName) return;
+
+      const archive = getUserArchive(currentUser.username);
+      if (!getAllCities().some(c => c.toLowerCase() === cityName.toLowerCase())) {
+        archive.customCities.push(cityName);
+        saveUserArchive(currentUser.username, archive);
+        showToast(t('toastCityAdded'), 'success');
+      }
+      input.value = '';
+      populateCityAndCasinoDropdowns();
+      renderLocationsManager();
+    }
+
+    function addCasinoFromManager() {
+      if (!currentUser) return;
+      const input = document.getElementById('manageCasinoInput');
+      const citySelect = document.getElementById('manageCasinoCitySelect');
+      const casinoName = input.value.trim();
+      const cityName = citySelect.value || 'Kyrenia (Girne)';
+      if (!casinoName) return;
+
+      const archive = getUserArchive(currentUser.username);
+      if (!getAllCasinos().some(c => c.name.toLowerCase() === casinoName.toLowerCase())) {
+        archive.customCasinos.push({ name: casinoName, city: cityName });
+        saveUserArchive(currentUser.username, archive);
+        showToast(t('toastCasinoAdded'), 'success');
+      }
+      input.value = '';
+      populateCityAndCasinoDropdowns();
+      renderLocationsManager();
+    }
+
+    function removeCustomCity(cityName) {
+      if (!currentUser) return;
+      const archive = getUserArchive(currentUser.username);
+      archive.customCities = archive.customCities.filter(c => c !== cityName);
+      saveUserArchive(currentUser.username, archive);
+      populateCityAndCasinoDropdowns();
+      renderLocationsManager();
+      showToast(t('toastItemRemoved'), 'info');
+    }
+
+    function removeCustomCasino(casinoName) {
+      if (!currentUser) return;
+      const archive = getUserArchive(currentUser.username);
+      archive.customCasinos = archive.customCasinos.filter(c => c.name !== casinoName);
+      saveUserArchive(currentUser.username, archive);
+      populateCityAndCasinoDropdowns();
+      renderLocationsManager();
+      showToast(t('toastItemRemoved'), 'info');
+    }
+
+    function renderLocationsManager() {
+      if (!currentUser) return;
+      const archive = getUserArchive(currentUser.username);
+      const customCitySet = new Set(archive.customCities);
+      const customCasinoSet = new Set(archive.customCasinos.map(c => c.name));
+
+      const citySelect = document.getElementById('manageCasinoCitySelect');
+      const allCities = getAllCities();
+      citySelect.innerHTML = allCities.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+
+      document.getElementById('citiesTagList').innerHTML = allCities.map(city => {
+        const isCustom = customCitySet.has(city);
+        return `
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs border ${
+            isCustom ? 'bg-gold-500/15 text-gold-300 border-gold-500/35' : 'bg-navy-950 text-gray-300 border-white/10'
+          }">
+            <span>${escapeHtml(city)}</span>
+            ${isCustom ? `<button type="button" onclick="removeCustomCity('${escapeHtml(city)}')" class="text-red-400 hover:text-red-300 font-bold">✕</button>` : ''}
+          </span>
+        `;
+      }).join('');
+
+      const allCasinos = getAllCasinos();
+      document.getElementById('casinosTagList').innerHTML = allCasinos.map(cas => {
+        const isCustom = customCasinoSet.has(cas.name);
+        return `
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs border ${
+            isCustom ? 'bg-gold-500/15 text-gold-300 border-gold-500/35' : 'bg-navy-950 text-gray-300 border-white/10'
+          }">
+            <span>${escapeHtml(cas.name)}</span>
+            <span class="text-[10px] text-gray-500">(${escapeHtml(cas.city)})</span>
+            ${isCustom ? `<button type="button" onclick="removeCustomCasino('${escapeHtml(cas.name)}')" class="text-red-400 hover:text-red-300 font-bold">✕</button>` : ''}
+          </span>
+        `;
+      }).join('');
+    }
+
+    /**
+     * Add / Edit Session Logic
+     */
+    function formatAmount(val, currency = 'TRY', signed = false) {
+      const num = Number(val) || 0;
+      const formatted = Math.abs(num).toLocaleString('en-US', { maximumFractionDigits: 2 });
+      const curr = currency || 'TRY';
+      if (signed) {
+        if (num > 0) return `+${formatted} ${curr}`;
+        if (num < 0) return `-${formatted} ${curr}`;
+      }
+      return `${num < 0 ? '-' : ''}${formatted} ${curr}`;
+    }
+
+    function updateLiveNetBadge() {
+      const buyIn = Number(document.getElementById('sessionBuyIn').value) || 0;
+      const cashOut = Number(document.getElementById('sessionCashOut').value) || 0;
+      const currency = document.getElementById('sessionCurrency').value || 'TRY';
+      const net = cashOut - buyIn;
+
+      const badge = document.getElementById('liveNetBadge');
+      badge.textContent = formatAmount(net, currency, true);
+      badge.className = `px-3 py-1 rounded-xl text-sm sm:text-base font-extrabold border ${
+        net > 0
+          ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35'
+          : net < 0
+            ? 'bg-red-500/15 text-red-300 border-red-500/35'
+            : 'bg-gray-500/15 text-gray-200 border-gray-500/30'
+      }`;
+    }
+
+    function resetSessionForm() {
+      document.getElementById('editingSessionId').value = '';
+      document.getElementById('sessionForm').reset();
+      document.getElementById('sessionDate').value = new Date().toISOString().split('T')[0];
+      document.getElementById('sessionCurrency').value = 'TRY';
+      document.getElementById('sessionFormTitle').textContent = t('formTitleAdd');
+      document.getElementById('cancelEditBtn').classList.add('hidden');
+      populateCityAndCasinoDropdowns('Kyrenia (Girne)', 'Merit Royal');
+      updateLiveNetBadge();
+    }
+
+    function startEditSession(sessionId) {
+      if (!currentUser) return;
+      const archive = getUserArchive(currentUser.username);
+      const s = archive.sessions.find(item => item.id === sessionId);
+      if (!s) return;
+
+      document.getElementById('editingSessionId').value = s.id;
+      document.getElementById('sessionDate').value = s.date || '';
+      document.getElementById('sessionCurrency').value = s.currency || 'TRY';
+      populateCityAndCasinoDropdowns(s.city || 'Kyrenia (Girne)', s.casino || 'Merit Royal');
+      document.getElementById('sessionGame').value = s.game || "Texas Hold'em";
+      document.getElementById('sessionBuyIn').value = s.buyIn ?? 0;
+      document.getElementById('sessionCashOut').value = s.cashOut ?? 0;
+      document.getElementById('sessionNotes').value = s.notes || '';
+
+      document.getElementById('sessionFormTitle').textContent = t('formTitleEdit');
+      document.getElementById('cancelEditBtn').classList.remove('hidden');
+      updateLiveNetBadge();
+      switchMainTab('add');
+    }
+
+    function handleSaveSession(event) {
+      event.preventDefault();
+      if (!currentUser) return;
+
+      const editId = document.getElementById('editingSessionId').value.trim();
+      const date = document.getElementById('sessionDate').value;
+      const currency = document.getElementById('sessionCurrency').value || 'TRY';
+      const city = document.getElementById('sessionCity').value;
+      const casino = document.getElementById('sessionCasino').value;
+      const game = document.getElementById('sessionGame').value;
+      const buyIn = Number(document.getElementById('sessionBuyIn').value) || 0;
+      const cashOut = Number(document.getElementById('sessionCashOut').value) || 0;
+      const netProfit = cashOut - buyIn;
+      const notes = document.getElementById('sessionNotes').value.trim();
+
+      const archive = getUserArchive(currentUser.username);
+
+      if (editId) {
+        const idx = archive.sessions.findIndex(item => item.id === editId);
+        if (idx !== -1) {
+          archive.sessions[idx] = {
+            ...archive.sessions[idx],
+            date,
+            currency,
+            city,
+            casino,
+            game,
+            buyIn,
+            cashOut,
+            netProfit,
+            notes
+          };
+          saveUserArchive(currentUser.username, archive);
+          showToast(t('toastSessionUpdated'), 'success');
+        }
+      } else {
+        archive.sessions.unshift({
+          id: `sess_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          date,
+          currency,
+          city,
+          casino,
+          game,
+          buyIn,
+          cashOut,
+          netProfit,
+          notes
+        });
+        saveUserArchive(currentUser.username, archive);
+        showToast(t('toastSessionAdded'), 'success');
+      }
+
+      resetSessionForm();
+      refreshAllViews();
+      switchMainTab('report');
+    }
+
+    /**
+     * Delete Session Modal
+     */
+    function openDeleteModal(sessionId) {
+      pendingDeleteId = sessionId;
+      const modal = document.getElementById('deleteModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeDeleteModal() {
+      pendingDeleteId = null;
+      const modal = document.getElementById('deleteModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('confirmDeleteBtn').addEventListener('click', () => {
+      if (!currentUser || !pendingDeleteId) return;
+      const archive = getUserArchive(currentUser.username);
+      archive.sessions = archive.sessions.filter(s => s.id !== pendingDeleteId);
+      saveUserArchive(currentUser.username, archive);
+      closeDeleteModal();
+      refreshAllViews();
+      showToast(t('toastSessionDeleted'), 'info');
+    });
+
+    /**
+     * Dashboard KPIs & Interactive Charts
+     */
+    function updateDashboardKPIs() {
+      if (!currentUser) return;
+      const { sessions } = getUserArchive(currentUser.username);
+      const count = sessions.length;
+      const primaryCurr = (sessions[0] && sessions[0].currency) || 'TRY';
+
+      const totalBuyIn = sessions.reduce((sum, s) => sum + (Number(s.buyIn) || 0), 0);
+      const totalCashOut = sessions.reduce((sum, s) => sum + (Number(s.cashOut) || 0), 0);
+      const netTotal = sessions.reduce((sum, s) => sum + (Number(s.netProfit) || 0), 0);
+      const wins = sessions.filter(s => (Number(s.netProfit) || 0) > 0).length;
+      const winRate = count > 0 ? Math.round((wins / count) * 100) : 0;
+      const bestSession = count > 0 ? Math.max(...sessions.map(s => Number(s.netProfit) || 0)) : 0;
+
+      const netEl = document.getElementById('kpiNetVal');
+      netEl.textContent = formatAmount(netTotal, primaryCurr, true);
+      netEl.className = `text-base sm:text-lg font-extrabold truncate ${
+        netTotal > 0 ? 'text-emerald-400' : netTotal < 0 ? 'text-red-400' : 'text-gray-200'
+      }`;
+
+      document.getElementById('kpiBuyInVal').textContent = formatAmount(totalBuyIn, primaryCurr);
+      document.getElementById('kpiCashOutVal').textContent = formatAmount(totalCashOut, primaryCurr);
+      document.getElementById('kpiWinRateVal').textContent = `${winRate}%`;
+      document.getElementById('kpiSessionsVal').textContent = String(count);
+      document.getElementById('kpiBestVal').textContent = formatAmount(bestSession, primaryCurr, true);
+
+      const emptyHint = document.getElementById('dashboardEmptyHint');
+      if (count === 0) {
+        emptyHint.classList.remove('hidden');
+      } else {
+        emptyHint.classList.add('hidden');
+      }
+    }
+
+    function renderCharts() {
+      if (!currentUser || typeof Chart === 'undefined') return;
+      const { sessions } = getUserArchive(currentUser.username);
+
+      // Sort chronologically for Cumulative Trend
+      const sorted = [...sessions].sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+      let running = 0;
+      const trendLabels = sorted.map(s => `${s.date || ''} (${s.casino || ''})`);
+      const trendData = sorted.map(s => {
+        running += Number(s.netProfit) || 0;
+        return running;
+      });
+
+      const trendCtx = document.getElementById('trendChartCanvas').getContext('2d');
+      if (trendChartInstance) trendChartInstance.destroy();
+
+      trendChartInstance = new Chart(trendCtx, {
+        type: 'line',
+        data: {
+          labels: trendLabels.length ? trendLabels : ['-'],
+          datasets: [{
+            label: t('chartCumulativeDataset'),
+            data: trendData.length ? trendData : [0],
+            borderColor: '#d4af37',
+            backgroundColor: 'rgba(212, 175, 55, 0.16)',
+            borderWidth: 2.5,
+            pointBackgroundColor: trendData.map(v => v >= 0 ? '#10b981' : '#f43f5e'),
+            pointRadius: 4,
+            fill: true,
+            tension: 0.3
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: '#d1d5db', font: { family: 'Vazirmatn, Inter' } } }
+          },
+          scales: {
+            x: { ticks: { color: '#9ca3af', maxRotation: 30, font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.05)' } },
+            y: { ticks: { color: '#9ca3af', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.06)' } }
+          }
+        }
+      });
+
+      // Aggregate Profit/Loss by Casino
+      const casinoTotals = {};
+      sessions.forEach(s => {
+        const key = (s.casino || 'Other').trim();
+        casinoTotals[key] = (casinoTotals[key] || 0) + (Number(s.netProfit) || 0);
+      });
+
+      const casinoLabels = Object.keys(casinoTotals);
+      const casinoValues = Object.values(casinoTotals);
+
+      const casinoCtx = document.getElementById('casinoChartCanvas').getContext('2d');
+      if (casinoChartInstance) casinoChartInstance.destroy();
+
+      casinoChartInstance = new Chart(casinoCtx, {
+        type: 'bar',
+        data: {
+          labels: casinoLabels.length ? casinoLabels : ['-'],
+          datasets: [{
+            label: t('chartCasinoDataset'),
+            data: casinoValues.length ? casinoValues : [0],
+            backgroundColor: casinoValues.map(v => v >= 0 ? 'rgba(16, 185, 129, 0.75)' : 'rgba(244, 63, 94, 0.75)'),
+            borderColor: casinoValues.map(v => v >= 0 ? '#10b981' : '#f43f5e'),
+            borderWidth: 1.5,
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: '#d1d5db', font: { family: 'Vazirmatn, Inter' } } }
+          },
+          scales: {
+            x: { ticks: { color: '#9ca3af', font: { size: 10 } }, grid: { display: false } },
+            y: { ticks: { color: '#9ca3af', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.06)' } }
+          }
+        }
+      });
+    }
+
+    /**
+     * Excel-Style Spreadsheet Report Table
+     */
+    function populateReportFilters(sessions) {
+      const citySel = document.getElementById('reportCityFilter');
+      const casinoSel = document.getElementById('reportCasinoFilter');
+      const prevCity = citySel.value;
+      const prevCasino = casinoSel.value;
+
+      const cities = Array.from(new Set(sessions.map(s => (s.city || '').trim()).filter(Boolean))).sort();
+      const casinos = Array.from(new Set(sessions.map(s => (s.casino || '').trim()).filter(Boolean))).sort();
+
+      citySel.innerHTML = `<option value="ALL">${escapeHtml(t('filterAllCities'))}</option>` +
+        cities.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      citySel.value = cities.includes(prevCity) ? prevCity : 'ALL';
+
+      casinoSel.innerHTML = `<option value="ALL">${escapeHtml(t('filterAllCasinos'))}</option>` +
+        casinos.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      casinoSel.value = casinos.includes(prevCasino) ? prevCasino : 'ALL';
+    }
+
+    function renderReportTable() {
+      if (!currentUser) return;
+      const { sessions } = getUserArchive(currentUser.username);
+      populateReportFilters(sessions);
+
+      const query = (document.getElementById('reportSearchInput').value || '').trim().toLowerCase();
+      const cityFilter = document.getElementById('reportCityFilter').value;
+      const casinoFilter = document.getElementById('reportCasinoFilter').value;
+      const resultFilter = document.getElementById('reportResultFilter').value;
+
+      const filtered = sessions
+        .filter(s => {
+          const net = Number(s.netProfit) || 0;
+          if (cityFilter !== 'ALL' && (s.city || '').trim() !== cityFilter) return false;
+          if (casinoFilter !== 'ALL' && (s.casino || '').trim() !== casinoFilter) return false;
+          if (resultFilter === 'WIN' && !(net > 0)) return false;
+          if (resultFilter === 'LOSS' && !(net < 0)) return false;
+          if (resultFilter === 'EVEN' && net !== 0) return false;
+
+          if (query) {
+            const blob = `${s.date} ${s.city} ${s.casino} ${s.game} ${s.currency} ${s.notes}`.toLowerCase();
+            if (!blob.includes(query)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+
+      document.getElementById('reportRowCountBadge').textContent = String(filtered.length);
+
+      const tbody = document.getElementById('reportTableBody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="11" class="px-4 py-8 text-center text-gray-400">
+              ${escapeHtml(t('tableEmptyRow'))}
+            </td>
+          </tr>
+        `;
+        document.getElementById('footTotalBuyIn').textContent = '0';
+        document.getElementById('footTotalCashOut').textContent = '0';
+        document.getElementById('footTotalNet').textContent = '0';
+        return;
+      }
+
+      let sumBuyIn = 0;
+      let sumCashOut = 0;
+      let sumNet = 0;
+      const displayCurr = filtered[0].currency || 'TRY';
+
+      tbody.innerHTML = filtered.map((s, idx) => {
+        const buyIn = Number(s.buyIn) || 0;
+        const cashOut = Number(s.cashOut) || 0;
+        const net = Number(s.netProfit) || 0;
+        sumBuyIn += buyIn;
+        sumCashOut += cashOut;
+        sumNet += net;
+
+        const stripeClass = idx % 2 === 0 ? 'bg-navy-800/40' : 'bg-navy-900/60';
+        const netColor = net > 0 ? 'text-emerald-400' : net < 0 ? 'text-red-400' : 'text-gray-200';
+
+        return `
+          <tr class="${stripeClass} hover:bg-gold-500/10 transition">
+            <td class="px-3 py-2.5 text-center text-gray-400 font-mono">${idx + 1}</td>
+            <td class="px-3 py-2.5 text-gray-200 font-mono">${escapeHtml(s.date || '-')}</td>
+            <td class="px-3 py-2.5 text-gray-300">${escapeHtml(s.city || '-')}</td>
+            <td class="px-3 py-2.5 font-bold text-white">${escapeHtml(s.casino || '-')}</td>
+            <td class="px-3 py-2.5 text-gold-300/90">${escapeHtml(s.game || '-')}</td>
+            <td class="px-3 py-2.5 text-center text-gray-400">${escapeHtml(s.currency || 'TRY')}</td>
+            <td dir="ltr" class="px-3 py-2.5 text-end text-gray-200 font-mono">${buyIn.toLocaleString('en-US')}</td>
+            <td dir="ltr" class="px-3 py-2.5 text-end text-gray-200 font-mono">${cashOut.toLocaleString('en-US')}</td>
+            <td dir="ltr" class="px-3 py-2.5 text-end font-extrabold font-mono ${netColor}">
+              ${net > 0 ? '+' : ''}${net.toLocaleString('en-US')}
+            </td>
+            <td class="px-3 py-2.5 text-gray-400 max-w-[180px] truncate" title="${escapeHtml(s.notes || '')}">
+              ${escapeHtml(s.notes || '-')}
+            </td>
+            <td class="px-3 py-2.5 text-center">
+              <div class="inline-flex items-center gap-1.5">
+                <button type="button" onclick="startEditSession('${s.id}')"
+                  class="px-2 py-1 rounded-lg bg-gold-500/15 hover:bg-gold-500/30 text-gold-300 font-bold text-[11px]" title="Edit">
+                  ✏️
+                </button>
+                <button type="button" onclick="openDeleteModal('${s.id}')"
+                  class="px-2 py-1 rounded-lg bg-red-500/15 hover:bg-red-500/30 text-red-300 font-bold text-[11px]" title="Delete">
+                  🗑
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('footTotalBuyIn').textContent = `${sumBuyIn.toLocaleString('en-US')} ${displayCurr}`;
+      document.getElementById('footTotalCashOut').textContent = `${sumCashOut.toLocaleString('en-US')} ${displayCurr}`;
+
+      const footNetEl = document.getElementById('footTotalNet');
+      footNetEl.textContent = `${sumNet > 0 ? '+' : ''}${sumNet.toLocaleString('en-US')} ${displayCurr}`;
+      footNetEl.className = `px-3 py-3 text-end font-extrabold ${
+        sumNet > 0 ? 'text-emerald-400' : sumNet < 0 ? 'text-red-400' : 'text-gray-200'
+      }`;
+    }
+
+    /**
+     * Excel (.xlsx) & CSV Export / Import
+     */
+    function buildExcelRows(sessions) {
+      return sessions.map((s, idx) => ({
+        No: idx + 1,
+        Date: s.date || '',
+        City: s.city || '',
+        Casino: s.casino || '',
+        Game: s.game || '',
+        Currency: s.currency || 'TRY',
+        BuyIn: Number(s.buyIn) || 0,
+        CashOut: Number(s.cashOut) || 0,
+        NetProfit: Number(s.netProfit) || 0,
+        Notes: s.notes || ''
+      }));
+    }
+
+    function downloadBlob(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function exportToCsv() {
+      if (!currentUser) return;
+      const { sessions } = getUserArchive(currentUser.username);
+      if (sessions.length === 0) {
+        showToast(t('toastNothingToExport'), 'warning');
+        return;
+      }
+      const rows = buildExcelRows(sessions);
+      const headers = Object.keys(rows[0]);
+      const csv = [
+        headers.join(','),
+        ...rows.map(r => headers.map(h => `"${String(r[h] ?? '').replace(/"/g, '""')}"`).join(','))
+      ].join('\n');
+
+      const safeUser = currentUser.username.replace(/[^a-zA-Z0-9_-]/g, '_');
+      const stamp = new Date().toISOString().split('T')[0];
+      downloadBlob('\uFEFF' + csv, `casino_backup_${safeUser}_${stamp}.csv`, 'text/csv;charset=utf-8;');
+      showToast(t('toastExportSuccess'), 'success');
+    }
+
+    function exportToExcel() {
+      if (!currentUser) return;
+      const { sessions } = getUserArchive(currentUser.username);
+      if (sessions.length === 0) {
+        showToast(t('toastNothingToExport'), 'warning');
+        return;
+      }
+      if (typeof XLSX === 'undefined') {
+        exportToCsv();
+        return;
+      }
+      try {
+        const rows = buildExcelRows(sessions);
+        const ws = XLSX.utils.json_to_sheet(rows);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'CasinoSessions');
+        const safeUser = currentUser.username.replace(/[^a-zA-Z0-9_-]/g, '_');
+        const stamp = new Date().toISOString().split('T')[0];
+        XLSX.writeFile(wb, `casino_backup_${safeUser}_${stamp}.xlsx`);
+        showToast(t('toastExportSuccess'), 'success');
+      } catch (err) {
+        console.error(err);
+        exportToCsv();
+      }
+    }
+
+    function parseImportedRow(row) {
+      const pick = (keys) => {
+        for (const k of keys) {
+          if (row[k] !== undefined && row[k] !== null && String(row[k]).trim() !== '') return row[k];
+          const found = Object.keys(row).find(rk => rk.trim().toLowerCase() === k.toLowerCase());
+          if (found && row[found] !== undefined && row[found] !== null && String(row[found]).trim() !== '') {
+            return row[found];
+          }
+        }
+        return '';
+      };
+
+      const cleanNum = (val) => {
+        if (typeof val === 'number') return Number.isFinite(val) ? val : NaN;
+        const s = String(val)
+          .replace(/TRY|USD|EUR|GBP|₺|\$|€|£|,|\s+/gi, '')
+          .replace(/[۰-۹]/g, d => String.fromCharCode(d.charCodeAt(0) - 1728))
+          .replace(/[٠-٩]/g, d => String.fromCharCode(d.charCodeAt(0) - 1584));
+        return Number(s);
+      };
+
+      const rawDate = pick(['Date', 'تاریخ', 'Tarih', 'Дата', 'Fecha', 'Datum']);
+      const rawCity = pick(['City', 'شهر', 'Şehir', 'Город', 'Ville', 'Ciudad', 'Stadt']);
+      const rawCasino = pick(['Casino', 'Venue', 'کازینو', 'مکان', 'Kumarhane', 'Казино', 'Lieu', 'Lugar', 'Ort']);
+      const rawGame = pick(['Game', 'بازی', 'Oyun', 'Игра', 'Jeu', 'Juego', 'Spiel']);
+      const rawCurrency = pick(['Currency', 'ارز', 'واحد پول', 'Para Birimi', 'Валюта', 'Devise', 'Moneda', 'Währung']);
+      const rawBuyIn = pick(['BuyIn', 'Buy-In', 'ورودی', 'Giriş', 'Вход', 'Entrée', 'Entrada']);
+      const rawCashOut = pick(['CashOut', 'Cash-Out', 'خروجی', 'Çıkış', 'Выход', 'Sortie', 'Salida']);
+      const rawNet = pick(['NetProfit', 'Net', 'سود / زیان', 'Net K/Z', 'Итог', 'Netto']);
+      const rawNotes = pick(['Notes', 'یادداشت', 'Not', 'Заметки', 'Notas', 'Notizen']);
+
+      const buyIn = cleanNum(rawBuyIn);
+      const cashOut = cleanNum(rawCashOut);
+      const net = cleanNum(rawNet);
+
+      if (Number.isNaN(buyIn) && Number.isNaN(cashOut) && Number.isNaN(net) && !String(rawCasino).trim()) {
+        return null;
+      }
+
+      let dateStr = String(rawDate || '').trim();
+      if (!dateStr) {
+        dateStr = new Date().toISOString().split('T')[0];
+      } else if (typeof rawDate === 'number' && rawDate > 25569) {
+        dateStr = new Date(Math.floor(rawDate - 25569) * 86400 * 1000).toISOString().split('T')[0];
+      }
+
+      const finalBuyIn = Number.isNaN(buyIn) ? 0 : buyIn;
+      const finalCashOut = Number.isNaN(cashOut) ? 0 : cashOut;
+      const finalNet = !Number.isNaN(net) ? net : (finalCashOut - finalBuyIn);
+
+      return {
+        id: `sess_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+        date: dateStr,
+        city: String(rawCity || 'Kyrenia (Girne)').trim() || 'Kyrenia (Girne)',
+        casino: String(rawCasino || 'Merit Royal').trim() || 'Merit Royal',
+        game: String(rawGame || "Texas Hold'em").trim() || "Texas Hold'em",
+        currency: String(rawCurrency || 'TRY').trim().toUpperCase().slice(0, 4) || 'TRY',
+        buyIn: finalBuyIn,
+        cashOut: finalCashOut,
+        netProfit: finalNet,
+        notes: String(rawNotes || '').trim()
+      };
+    }
+
+    function handleExcelImport(event) {
+      const input = event.target;
+      const file = input.files && input.files[0];
+      if (!currentUser || !file) return;
+
+      const mode = document.getElementById('importModeSelect').value;
+      const reader = new FileReader();
+
+      reader.onload = function (e) {
+        try {
+          let rows = [];
+          if (typeof XLSX !== 'undefined') {
+            const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+            const sheet = wb.Sheets[wb.SheetNames[0]];
+            rows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+          } else {
+            const text = new TextDecoder('utf-8').decode(new Uint8Array(e.target.result));
+            const lines = text.split(/\r?\n/).filter(l => l.trim());
+            if (lines.length > 1) {
+              const headers = lines[0].split(',').map(h => h.replace(/^"|"$/g, '').trim());
+              rows = lines.slice(1).map(line => {
+                const cols = line.split(',').map(c => c.replace(/^"|"$/g, '').trim());
+                const obj = {};
+                headers.forEach((h, i) => { obj[h] = cols[i] ?? ''; });
+                return obj;
+              });
+            }
+          }
+
+          if (!rows.length) {
+            showToast(t('toastImportEmpty'), 'warning');
+            input.value = '';
+            return;
+          }
+
+          const parsed = rows.map(parseImportedRow).filter(Boolean);
+          if (!parsed.length) {
+            showToast(t('toastImportNoValidRows'), 'error');
+            input.value = '';
+            return;
+          }
+
+          const archive = getUserArchive(currentUser.username);
+          archive.sessions = mode === 'replace' ? parsed : [...parsed, ...archive.sessions];
+
+          // Automatically add any newly imported cities/casinos to user's custom presets
+          parsed.forEach(item => {
+            if (item.city && !getAllCities().some(c => c.toLowerCase() === item.city.toLowerCase())) {
+              archive.customCities.push(item.city);
+            }
+            if (item.casino && !getAllCasinos().some(c => c.name.toLowerCase() === item.casino.toLowerCase())) {
+              archive.customCasinos.push({ name: item.casino, city: item.city || 'Kyrenia (Girne)' });
+            }
+          });
+
+          saveUserArchive(currentUser.username, archive);
+          refreshAllViews();
+          showToast(`${parsed.length} ${t('toastImportSuccess')}`, 'success');
+          switchMainTab('report');
+        } catch (err) {
+          console.error(err);
+          showToast(t('toastImportError'), 'error');
+        } finally {
+          input.value = '';
+        }
+      };
+
+      reader.readAsArrayBuffer(file);
+    }
+
+    function refreshAllViews() {
+      if (!currentUser) return;
+      populateCityAndCasinoDropdowns();
+      updateDashboardKPIs();
+      renderCharts();
+      renderReportTable();
+      renderLocationsManager();
+    }
+
+    function initApp() {
+      try {
+        const savedLang = localStorage.getItem(STORAGE_KEYS.LANG);
+        if (savedLang && SUPPORTED_LANGS.includes(savedLang)) {
+          currentLang = savedLang;
+        }
+      } catch (e) {
+        console.error(e);
+      }
+
+      applyTranslations();
+
+      try {
+        const activeUser = localStorage.getItem(STORAGE_KEYS.ACTIVE_USER);
+        if (activeUser) {
+          const found = getUsers().find(u => u.username.toLowerCase() === activeUser.toLowerCase());
+          if (found) {
+            enterAppAsUser(found);
+            return;
+          }
+        }
+      } catch (e) {
+        console.error(e);
+      }
+
+      document.getElementById('authView').classList.remove('hidden');
+      document.getElementById('appView').classList.add('hidden');
+      document.getElementById('bottomNav').classList.add('hidden');
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
